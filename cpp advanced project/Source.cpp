@@ -1432,8 +1432,6 @@ int main()
 		{
 			cout << "Game over triggered. Balance: " << balance << endl;
 			DrawTexture(gameOverScreen, 0, 0, WHITE);
-			accounts[currentAccount].balance = balance;
-			saveAccounts();
 			break;
 		}
 		EndTextureMode();
@@ -1463,7 +1461,8 @@ int main()
 
 	StopMusicStream(backgroundMusic); // stops the background music - Dom
 
-	saveAccounts(); // saves all accounts and balances to file - Dom
+	accounts[currentAccount].balance = balance;
+	saveAccounts();
 
 	// unloads all textures and audio from memory - Dom
 	UnloadTexture(gameOverScreen);
