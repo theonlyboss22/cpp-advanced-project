@@ -289,6 +289,7 @@ private:
 
 	void DisplayDealerHand(const int hand[], int count) // new print function to display dealer hand instead of player (worth noting that its at this point in which a good programmer would refactor all of this dealer vs player stuff into classes using inheritance lmao) - Dom
 	{
+		float cardScale = 0.35f;
 		if (!firstPass && hits>=1)
 		{
 			for (int i = 0; i < count; i++)
@@ -297,7 +298,7 @@ private:
 				cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
 				DrawTextEx(fontCastellarRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
 				DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
-				DrawTexture(cards[cardIndex].texture, 400 + (i * 100), 300, WHITE);
+				DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 300.0f }, 0.0f, cardScale, WHITE);
 				lastDisplayedCardPosition = { 400.0f + (i * 100), 300 }; // Update the last displayed card position
 			}
 		}
@@ -309,7 +310,7 @@ private:
 				cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
 				DrawTextEx(fontCastellarRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
 				DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
-				DrawTexture(cards[cardIndex].texture, 400 + (i * 100), 300, WHITE);
+				DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 300.0f }, 0.0f, cardScale, WHITE);
 				lastDisplayedCardPosition = { 400.0f + (i * 100), 300 }; // Update the last displayed card position
 			}
 		}
@@ -317,13 +318,14 @@ private:
 
 	void DisplayHand(const int hand[], int count)
 	{
+		float cardScale = 0.35f;
 		for (int i = 0; i < count; i++)
 		{
 			int cardIndex = hand[i];
 			cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
 			DrawTextEx(fontCastellarRegular, "Your Hand", { 50, 650 }, 30, 2, BLACK);
 			DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 700 }, 30, 2, BLACK);
-			DrawTexture(cards[cardIndex].texture, 400 + (i * 100), 600, WHITE);
+			DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 600.0f }, 0.0f, cardScale, WHITE);
 			lastDisplayedCardPosition = { 400.0f + (i * 100), 600 }; // Update the last displayed card position
 		}
 	}
@@ -468,7 +470,7 @@ public:
 
 			if (!standing)
 			{
-				DrawTexture(cardTextures["back"], lastDisplayedCardPosition.x + 100, lastDisplayedCardPosition.y, WHITE); // displays the second dealer card face down - Dom
+				DrawTextureEx(cardTextures["back"], { lastDisplayedCardPosition.x + 100, lastDisplayedCardPosition.y }, 0.0f, 0.35f, WHITE); // displays the second dealer card face down - Dom
 			}
 
 			DrawRectangleRec(forfeitButton, BLACK); // draws the button to exit game - Dom
@@ -1334,7 +1336,7 @@ int main()
 
 	background = LoadTexture("assets/background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
-	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CardBack.png")}, { "2", LoadTexture("assets/Deck Assets/Card2.png") }, {"3", LoadTexture("assets/Deck Assets/Card3.png")}, {"4", LoadTexture("assets/Deck Assets/Card4.png")}, {"5", LoadTexture("assets/Deck Assets/Card5.png")}, {"6", LoadTexture("assets/Deck Assets/Card6.png")}, {"7", LoadTexture("assets/Deck Assets/Card7.png")}, {"8", LoadTexture("assets/Deck Assets/Card8.png")}, {"9", LoadTexture("assets/Deck Assets/Card9.png")}, {"10", LoadTexture("assets/Deck Assets/Card10.png")}, {"Jack", LoadTexture("assets/Deck Assets/CardJack.png")}, {"Queen", LoadTexture("assets/Deck Assets/CardQueen.png")}, {"King", LoadTexture("assets/Deck Assets/CardKing.png")}, {"Ace", LoadTexture("assets/Deck Assets/CardAce.png")} };
+	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
 	fontCastellarRegular = LoadFontEx("assets/Castellar.ttf", 50, NULL, 0); // gets font from assets folder and loads it in memory - Dom
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
