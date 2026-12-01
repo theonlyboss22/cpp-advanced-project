@@ -9,6 +9,7 @@ using namespace std;
 #include <algorithm> // added for find() function in roulette game. - Zane
 #include "raylib.h" // yall will need to install raylib to compile this - Dom
 #include <map> // added for card textures in blackjack - Dom
+#include <cmath> // added for slots
 
 
 const int MAX_ACCOUNTS = 5;
@@ -602,17 +603,245 @@ public:
 		*/
 	}
 };
-
 class Slots : public Game
 {
+private:
+	enum SlotState { READY_TO_SPIN, SPINNING, ROUND_OVER };
+	enum SymbolType { CHERRY = 0, LEMON, WATERMELON, BELL, DIAMOND, SEVEN, SYMBOL_COUNT };
+
+	SlotState state = READY_TO_SPIN;
+	int reels = { SEVEN, SEVEN, SEVEN };
+	float reelTimers = { 0.0f, 0.0f, 0.0f };
+	float reelScrollOffsets = { 0.0f, 0.0f, 0.0f };
+	bool reelActive = { false, false, false };
+
+	Texture2D symbolTextures[SYMBOL_COUNT];
+	bool texturesLoaded = false;
+
+	float leverAngle = 0.0f;
+	float winFlashTimer = 0.0f;
+	bool lastSpinWon = false;
+	string resultText = "";
+
+	default_random_engine generator{ random_device{}() };
+	uniform_int_distribution<int> symbolDist{ 0, SYMBOL_COUNT - 1 };
+
+	string getSymbolName(int sym)
+	{
+		switch ((SymbolType)sym)
+		{
+		case CHERRY:     return "Cherry";
+		case LEMON:      return "Lemon";
+		case WATERMELON: return "Watermelon";
+		case BELL:       return "Bell";
+		case DIAMOND:    return "Diamond";
+		case SEVEN:      return "Lucky 7";
+		default:         return "Symbol";
+		}
+	}
+
+	void initTextures()
+	{
+		if (texturesLoaded) return;
+
+		for (int i = 0; i < SYMBOL_COUNT; i++)
+		{
+			Image img = GenImageColor(140, 140, BLANK);
+
+			switch ((SymbolType)i)
+			{
+			case CHERRY:
+				ImageDrawCircle(&img, 50, 92, 24, RED);
+				ImageDrawCircle(&img, 43, 85, 6, PINK);
+				ImageDrawCircle(&img, 92, 85, 24, MAROON);
+				ImageDrawCircle(&img, 85, 78, 6, PINK);
+				ImageDrawLineEx(&img, { 50, 68 }, { 75, 25 }, 6, DARKGREEN);
+				ImageDrawLineEx(&img, { 92, 61 }, { 75, 25 }, 6, DARKGREEN);
+				ImageDrawCircle(&img, 82, 28, 10, GREEN);
+				break;
+
+			case LEMON:
+				ImageDrawCircle(&img, 70, 72, 42, YELLOW);
+				ImageDrawCircle(&img, 30, 72, 13, GOLD);
+				ImageDrawCircle(&img, 110, 72, 13, GOLD);
+				ImageDrawCircle(&img, 55, 58, 8, RAYWHITE);
+				ImageDrawCircle(&img, 75, 26, 11, DARKGREEN);
+				break;
+
+			case WATERMELON:
+				ImageDrawCircle(&img, 70, 70, 48, DARKGREEN);
+				ImageDrawCircle(&img, 70, 70, 40, GREEN);
+				ImageDrawCircle(&img, 70, 70, 34, RED);
+				ImageDrawCircle(&img, 55, 60, 4, BLACK);
+				ImageDrawCircle(&img, 85, 60, 4, BLACK);
+				ImageDrawCircle(&img, 70, 82, 4, BLACK);
+				ImageDrawCircle(&img, 58, 78, 4, BLACK);
+				ImageDrawCircle(&img, 82, 78, 4, BLACK);
+				break;
+
+			case BELL:
+				ImageDrawCircle(&img, 70, 26, 10, ORANGE);
+				ImageDrawTriangle(&img, { 70, 26 }, { 26, 105 }, { 114, 105 }, GOLD);
+				ImageDrawRectangle(&img, 22, 98, 96, 14, ORANGE);
+				ImageDrawCircle(&img, 70, 114, 13, DARKBROWN);
+				break;
+
+			case DIAMOND:
+				ImageDrawTriangle(&img, { 42, 26 }, { 20, 58 }, { 70, 58 }, SKYBLUE);
+				ImageDrawTriangle(&img, { 98, 26 }, { 70, 58 }, { 120, 58 }, BLUE);
+				ImageDrawRectangle(&img, 42, 26, 56, 32, SKYBLUE);
+				ImageDrawTriangle(&img, { 20, 58 }, { 70, 120 }, { 120, 58 }, BLUE);
+				ImageDrawTriangle(&img, { 45, 58 }, { 70, 120 }, { 95, 58 }, SKYBLUE);
+				break;
+
+			case SEVEN:
+				ImageDrawRectangle(&img, 30, 24, 80, 22, GOLD);
+				ImageDrawLineEx(&img, { 102, 34 }, { 52, 116 }, 22, GOLD);
+				ImageDrawRectangle(&img, 34, 28, 72, 14, RED);
+				ImageDrawLineEx(&img, { 98, 36 }, { 54, 112 }, 14, RED);
+				break;
+
+			default:
+				break;
+			}
+
+			symbolTextures[i] = LoadTextureFromImage(img);
+			UnloadImage(img);
+		}
+
+		texturesLoaded = true;
+	}
+
+	void resetSlotMachine()
+	{
+		state = READY_TO_SPIN;
+		leverAngle = 0.0f;
+		winFlashTimer = 0.0f;
+		lastSpinWon = false;
+		resultText = "";
+		for (int i = 0; i < 3; i++)
+		{
+			reelTimers[i] = 0.0f;
+			reelScrollOffsets[i] = 0.0f;
+			reelActive[i] = false;
+		}
+	}
+
+	void startSpin()
+	{
+		if (bet > 0 && balance >= bet)
+		{
+			balance -= bet;
+			state = SPINNING;
+			leverAngle = 65.0f;
+			lastSpinWon = false;
+			resultText = "";
+
+			for (int i = 0; i < 3; i++)
+			{
+				reelActive[i] = true;
+				reelTimers[i] = 1.0f + (i * 0.55f);
+				reels[i] = symbolDist(generator);
+			}
+		}
+	}
+
+	void DrawReel(int index, float x, float y, float width, float height)
+	{
+		Rectangle reelBox = { x, y, width, height };
+		DrawRectangleRec(reelBox, RAYWHITE);
+
+		BeginScissorMode((int)x, (int)y, (int)width, (int)height);
+
+		if (reelActive[index])
+		{
+			int baseIdx = (int)(reelScrollOffsets[index] / height);
+			float subOffset = fmodf(reelScrollOffsets[index], height);
+
+			for (int row = -1; row <= 1; row++)
+			{
+				int symIdx = abs(baseIdx + row + index * 2) % SYMBOL_COUNT;
+				Texture2D tex = symbolTextures[symIdx];
+
+				float drawX = x + (width - tex.width) / 2.0f;
+				float drawY = y + (height - tex.height) / 2.0f + (row * height) + subOffset;
+				DrawTexture(tex, (int)drawX, (int)drawY, WHITE);
+			}
+		}
+		else
+		{
+			Texture2D tex = symbolTextures[reels[index]];
+			float drawX = x + (width - tex.width) / 2.0f;
+			float drawY = y + (height - tex.height) / 2.0f;
+			DrawTexture(tex, (int)drawX, (int)drawY, WHITE);
+		}
+
+		DrawLineEx({ x, y + height / 2.0f }, { x + width, y + height / 2.0f }, 3, Fade(RED, 0.35f));
+		EndScissorMode();
+
+		Color borderColor = (lastSpinWon && ((int)(winFlashTimer * 8) % 2 == 0)) ? YELLOW : GOLD;
+		DrawRectangleLinesEx(reelBox, 5, borderColor);
+	}
+
+	void DrawSlotMachine(Rectangle& leverHitbox)
+	{
+		Rectangle cabinet = { 560, 270, 740, 560 };
+		DrawRectangleRounded(cabinet, 0.08f, 12, { 155, 25, 35, 255 });
+		DrawRectangleRoundedLinesEx(cabinet, 0.08f, 12, 8, GOLD);
+
+		Rectangle marquee = { 610, 300, 640, 80 };
+		DrawRectangleRounded(marquee, 0.2f, 8, { 30, 15, 20, 255 });
+		DrawRectangleRoundedLinesEx(marquee, 0.2f, 8, 4, GOLD);
+		DrawTextEx(fontCastellarRegular, "LUCKY 777 SLOTS", { 715, 320 }, 42, 2, GOLD);
+
+		float startX = 620.0f;
+		float reelY = 420.0f;
+		float reelWidth = 190.0f;
+		float reelHeight = 230.0f;
+		float spacing = 25.0f;
+
+		for (int i = 0; i < 3; i++)
+		{
+			DrawReel(i, startX + i * (reelWidth + spacing), reelY, reelWidth, reelHeight);
+		}
+
+		Rectangle infoPlate = { 610, 690, 640, 95 };
+		DrawRectangleRounded(infoPlate, 0.15f, 8, BLACK);
+		DrawRectangleRoundedLinesEx(infoPlate, 0.15f, 8, 3, GOLD);
+		DrawTextEx(fontCastellarRegular, "TRIPLE 7s  =  10x BET (JACKPOT)", { 665, 705 }, 26, 2, GOLD);
+		DrawTextEx(fontCastellarRegular, "ANY 3 MATCHING SYMBOLS  =  2x BET", { 655, 742 }, 24, 2, RAYWHITE);
+
+		DrawRectangle(1300, 500, 35, 80, DARKGRAY);
+		float rad = leverAngle * DEG2RAD;
+		Vector2 pivot = { 1320, 540 };
+		Vector2 knobPos = { pivot.x + 55.0f + sinf(rad) * 45.0f, pivot.y - 180.0f + cosf(rad) * 180.0f };
+
+		DrawLineEx(pivot, knobPos, 14, LIGHTGRAY);
+		DrawCircleV(knobPos, 32, RED);
+		DrawCircleV({ knobPos.x - 8, knobPos.y - 8 }, 9, PINK);
+
+		leverHitbox = { knobPos.x - 35, knobPos.y - 35, 70, 70 };
+	}
+
 public:
+	~Slots()
+	{
+		if (texturesLoaded)
+		{
+			for (int i = 0; i < SYMBOL_COUNT; i++)
+			{
+				UnloadTexture(symbolTextures[i]);
+			}
+		}
+	}
+
 	void play() override
 	{
 		setName("Slots");
 
 		DrawTexture(background, 0, 0, WHITE);
 		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
-		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance) + "   |   Bet: $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
 
 		if (!isBetLocked())
 		{
@@ -623,72 +852,151 @@ public:
 			}
 		}
 
-		/*bool keepPlaying = true;
-		while (keepPlaying)
+		initTextures();
+
+		Rectangle exitButton = { 100, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
+		Rectangle spinButton = { 800, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
+
+		float dt = GetFrameTime();
+
+		Rectangle leverHitbox = { 1340, 325, 70, 70 };
+		DrawSlotMachine(leverHitbox);
+
+		bool exitHover = CheckCollisionPointRec(mousePosition, scale_transform_rect(exitButton));
+		bool exitPressed = exitHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+
+		bool spinHover = CheckCollisionPointRec(mousePosition, scale_transform_rect(spinButton));
+		bool spinPressed = spinHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool leverPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(leverHitbox)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+
+		if (state == READY_TO_SPIN)
 		{
-			if (balance <= 0)
+			if (leverAngle > 0.0f)
 			{
-				cout << "Insufficient balance to spin again. Returning to main menu.\n";
-				break;
+				leverAngle = fmaxf(0.0f, leverAngle - 180.0f * dt);
 			}
 
+			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
+			DrawTextEx(fontCastellarRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
 
-			cout << "Slots selected. \n";
-
-			bet = getBet();
-			balance -= bet;
-
-			// equal chance for numbers to be chosen
-			int symbolPool[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 };
-			int poolSize = sizeof(symbolPool) / sizeof(symbolPool[0]);
-
-			// 3 x 1 reel
-			int reel1 = symbolPool[rand() % poolSize];
-			int reel2 = symbolPool[rand() % poolSize];
-			int reel3 = symbolPool[rand() % poolSize];
-
-			// display
-			cout << "\n=========================\n";
-			cout << "  [ " << reel1 << " ]  [ " << reel2 << " ]  [ " << reel3 << " ] \n";
-			cout << "=========================\n\n";
-
-			// results
-			if (reel1 == reel2 && reel2 == reel3)
+			if (balance >= bet)
 			{
-				if (reel1 == 7)
+				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
+				DrawTextEx(fontCastellarRegular, "Spin Reels", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
+
+				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
 				{
-					// jackpot
-					int winnings = bet * 10;
-					balance += winnings;
-					cout << "!! JACKPOT !! Three 7s!\n";
-					cout << "You won 10x your bet: +" << winnings << "\n";
-				}
-				else
-				{
-					// others
-					int winnings = bet * 2;
-					balance += winnings;
-					cout << "Match! Three of a kind!\n";
-					cout << "You won 2x your bet: +" << winnings << "\n";
+					startSpin();
 				}
 			}
 			else
 			{
-				cout << "No match. Better luck next spin!\n";
+				DrawTextEx(fontCastellarRegular, "Insufficient balance to spin!", { 730, 880 }, 34, 2, RED);
 			}
-			cout << "Current Balance: " << balance << "\n\n";
 
-			int gameChoice = 0;
-			cout << "Choose an option:\n1. Play Again\n2. Exit to Casino Menu\nChoice: ";
-			cin >> gameChoice;
-
-			if (gameChoice == 2)
+			if (exitPressed)
 			{
-				keepPlaying = false;
+				resetSlotMachine();
+				setReturnToMenu(true);
+				return;
 			}
-		}*/
+		}
+		else if (state == SPINNING)
+		{
+			DrawTextEx(fontCastellarRegular, "Spinning...", { 845, 880 }, 36, 2, BLACK);
+
+			bool anyStillSpinning = false;
+			for (int i = 0; i < 3; i++)
+			{
+				if (reelActive[i])
+				{
+					anyStillSpinning = true;
+					reelTimers[i] -= dt;
+					reelScrollOffsets[i] += 1800.0f * dt;
+
+					if (reelTimers[i] <= 0.0f)
+					{
+						reelActive[i] = false;
+						reelScrollOffsets[i] = 0.0f;
+					}
+				}
+			}
+
+			if (!anyStillSpinning)
+			{
+				if (reels[0] == reels[1] && reels[1] == reels[2])
+				{
+					lastSpinWon = true;
+					winFlashTimer = 2.0f;
+
+					if (reels[0] == SEVEN)
+					{
+						int winnings = bet * 10;
+						balance += winnings;
+						resultText = "!! JACKPOT !! Triple 7s! You won $" + to_string(winnings) + "!";
+					}
+					else
+					{
+						int winnings = bet * 2;
+						balance += winnings;
+						resultText = "Match! Three " + getSymbolName(reels[0]) + " icons! You won $" + to_string(winnings) + "!";
+					}
+				}
+				else
+				{
+					lastSpinWon = false;
+					resultText = "No match. Better luck next spin!";
+				}
+
+				state = ROUND_OVER;
+			}
+		}
+		else if (state == ROUND_OVER)
+		{
+			if (winFlashTimer > 0.0f)
+			{
+				winFlashTimer -= dt;
+			}
+
+			if (leverAngle > 0.0f)
+			{
+				leverAngle = fmaxf(0.0f, leverAngle - 180.0f * dt);
+			}
+
+			Color msgColor = lastSpinWon ? DARKGREEN : BLACK;
+			DrawTextEx(fontCastellarRegular, resultText.c_str(), { 640, 875 }, 38, 2, msgColor);
+
+			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
+			DrawTextEx(fontCastellarRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
+
+			if (balance >= bet)
+			{
+				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
+				DrawTextEx(fontCastellarRegular, "Spin Again", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
+
+				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
+				{
+					startSpin();
+				}
+			}
+			else
+			{
+				DrawTextEx(fontCastellarRegular, "Out of funds! Exit to Menu.", { 800, 990 }, 30, 2, RED);
+			}
+
+			if (exitPressed)
+			{
+				resetSlotMachine();
+				returnToMenu = true;
+				setReturnToMenu(true);
+				return;
+			}
+		}
 	}
 };
+
+
+
 
 class Roulette : public Game // Recycled code from previous project of mine, and from Slots + Blackjack. -Zane
 {
