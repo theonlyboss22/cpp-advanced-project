@@ -370,28 +370,28 @@ private:
 		struct output { bool gameIsOver; string output; };
 		if (currentHandValue == 21)
 		{
-			balance = previousBalance + currentBet;
-			return output{true, "Blackjack! You win!"}; // Round is over
+			balance = previousBalance + (currentBet*1.5);
+			return output{true, "Blackjack! You won $" + to_string(int(bet * 1.5)) + "!"}; // Round is over
 		}
 		else if (currentHandValue > 21)
 		{
 			balance = previousBalance - currentBet;
-			return output{true, "You Busted!"}; // Round is over
+			return output{true, "You Busted! You lost $" + to_string(int(bet)) + "."}; // Round is over
 		}
 		else if (currentDealerHandValue > 21)
 		{
 			balance = previousBalance + currentBet;
-			return output{true, "Dealer Busted! You win!"}; // Round is over
+			return output{true, "Dealer Busted! You won! $" + to_string(int(bet)) + "!"}; // Round is over
 		}
 		else if (currentHandValue > currentDealerHandValue && currentDealerHandValue >= 17)
 		{
 			balance = previousBalance + currentBet;
-			return output{true, "You win!"}; // Round is over
+			return output{true, "You won $" + to_string(int(bet)) + "!" }; // Round is over
 		}
 		else if (currentHandValue < currentDealerHandValue && currentDealerHandValue >= 17 && standing == true)
 		{
 			balance = previousBalance - currentBet;
-			return output{true, "You lose!"}; // Round is over
+			return output{true, "You lost $" + to_string(int(bet)) + "." }; // Round is over
 		}
 		else if (currentHandValue == currentDealerHandValue && currentDealerHandValue >= 17 && standing == true)
 		{
@@ -404,6 +404,7 @@ private:
 	{
 		if (gameIsOver)
 		{
+			DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
 			bool backButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 			bool backButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 			DrawTextEx(fontCastellarRegular, gameOverText.c_str(), {800, 520}, 50, 2, BLACK);
@@ -432,6 +433,7 @@ public:
 		Rectangle forfeitButton = { 100, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
 		Rectangle hitButton = { 800, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
 		Rectangle standButton = { 1000, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
+		Rectangle doubleDownButton = { 1200, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
 		Rectangle backFromEndButton = { 100, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
 
 		bool forfeitButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(forfeitButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -440,6 +442,8 @@ public:
 		bool hitButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(hitButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 		bool standButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(standButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool standButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(standButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
+		bool doubleDownButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(doubleDownButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool doubleDownButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(doubleDownButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 
 
 		if (!isBetLocked())
@@ -488,6 +492,11 @@ public:
 			DrawTextEx(fontCastellarRegular, "Hit", { hitButton.x + hitButton.width + 25, (hitButton.y + (hitButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(standButton, BLACK);
 			DrawTextEx(fontCastellarRegular, "Stand", { standButton.x + standButton.width + 25, (standButton.y + (standButton.height / 3)) }, 30, 2, BLACK);
+			if (hits < 1)
+			{
+				DrawRectangleRec(doubleDownButton, BLACK);
+				DrawTextEx(fontCastellarRegular, "Double Down", { doubleDownButton.x + doubleDownButton.width + 25, (doubleDownButton.y + (doubleDownButton.height / 3)) }, 30, 2, BLACK);
+			}
 
 
 			if (forfeitButtonPressed)
@@ -525,13 +534,23 @@ public:
 				{
 					bool stand;
 					stand = true;
-					hits++;
 					standing = true;
 				}
 			}
 			if (standButtonUp)
 			{
 				DrawRectangleRec(standButton, DARKGRAY);
+			}
+			if (doubleDownButtonPressed && hits<1)
+			{
+				// picks last card manually then stands - Dom
+				bet *= 2;
+				pickCard(hand, count);
+				standing = true;
+			}
+			if (doubleDownButtonUp)
+			{
+				DrawRectangleRec(doubleDownButton, DARKGRAY);
 			}
 		}
 
@@ -541,67 +560,6 @@ public:
 		DisplayEndGameScreen(evaluateHand(currentHandValue, currentDealerHandValue, bet, standing).gameIsOver, evaluateHand(currentHandValue, currentDealerHandValue, bet, standing).output, backFromEndButton);
 
 		firstPass = false;
-
-		/*if (playing)
-		{
-
-			if (evaluateHand(currentHandValue, currentDealerHandValue, bet, false))
-			{
-				playing = false;
-				return;
-			}
-		}*/
-
-
-		/*
-		cout << "Current Hand Value: " << currentHandValue << endl;
-
-		// Check initial hand for win condition
-		if (evaluateHand(currentHandValue, bet))
-		{
-			return;
-		}
-
-		while (playerTurn) // Added to determine when player can and can't play. -Zane
-		{
-			cout << "Choose action: \n1. Hit\n2. Stand\n3. Double Down\n4. Forfeit(loses bet and exits blackjack)\n";
-			cin >> selectedAction;
-			switch (selectedAction)
-			{
-			case 1: //hit
-
-				break;
-			case 2: //stand
-				cout << "You stood with a hand value of " << currentHandValue << ".\n";
-				playerTurn = false;
-				break;
-			case 3: //double down
-				bet *= 2;
-				cout << "Double down selected. \nBet increased to: " << bet;
-				drawCard(hand, count, cards, generator, distribution); // Draws extra card now, logic was incorrect before. -Zane
-				printHand(hand, count, cards);
-				currentHandValue = calculateHandValue(hand, count, cards);
-				cout << "Current Hand Value: " << currentHandValue << endl;
-
-				if (!evaluateHand(currentHandValue, bet))
-				{
-					cout << "Stand after double down. Final value: " << currentHandValue << "\n";
-				}
-				playerTurn = false;
-				break;
-			case 4: //forfeit
-				balance -= bet;
-				cout << "You lost your bet of " << bet << ".\n";
-				playerTurn = false;
-				break;
-
-			default: // Added default didn't know if this was necessary but I added it just in case -Zane
-				cout << "Invalid action. Try again.\n";
-				break;
-
-			}
-		}
-		*/
 	}
 };
 class Slots : public Game
@@ -1056,7 +1014,7 @@ public:
 		else if (state == SPINNING)
 		{
 			const char* spinStatus = isFreeRespin ? bonusSubText.c_str() : "Spinning...";
-			DrawTextEx(fontCastellarRegular, spinStatus, { 750, 880 }, 34, 2, isFreeRespin ? DARKGREEN : BLACK);
+			DrawTextEx(fontCastellarRegular, spinStatus, { 750, 880 }, 34, 2, isFreeRespin ? YELLOW : BLACK);
 
 			bool anyStillSpinning = false;
 			for (int i = 0; i < 3; i++)
@@ -1092,12 +1050,12 @@ public:
 				leverAngle = fmaxf(0.0f, leverAngle - 180.0f * dt);
 			}
 
-			Color msgColor = lastSpinWon ? DARKGREEN : BLACK;
+			Color msgColor = lastSpinWon ? YELLOW : BLACK;
 			DrawTextEx(fontCastellarRegular, resultText.c_str(), { 560, 855 }, 34, 2, msgColor);
 
 			if (!bonusSubText.empty())
 			{
-				DrawTextEx(fontCastellarRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, DARKGREEN);
+				DrawTextEx(fontCastellarRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, YELLOW);
 			}
 
 			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
@@ -2162,6 +2120,8 @@ int main()
 		ClearBackground(BLACK);
 		DrawTexturePro(canvas.texture, sourceRec, destRec, { 0, 0 }, 0.0f, WHITE); // draws the scaled and offset canvas to the window - Dom
 		EndDrawing();
+		accounts[currentAccount].balance = balance;
+		saveAccounts();
 	}
 
 	StopMusicStream(backgroundMusic); // stops the background music - Dom
