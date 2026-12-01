@@ -10,6 +10,7 @@ using namespace std;
 #include "raylib.h" // yall will need to install raylib to compile this - Dom
 #include <map> // added for card textures in blackjack - Dom
 #include <cmath> // added for slots
+#include <array> //slots
 
 
 const int MAX_ACCOUNTS = 5;
@@ -607,36 +608,42 @@ class Slots : public Game
 {
 private:
 	enum SlotState { READY_TO_SPIN, SPINNING, ROUND_OVER };
-	enum SymbolType { CHERRY = 0, LEMON, WATERMELON, BELL, DIAMOND, SEVEN, SYMBOL_COUNT };
+	static const int SYMBOL_COUNT = 10; // Values 0 through 9
 
 	SlotState state = READY_TO_SPIN;
-	int reels = { SEVEN, SEVEN, SEVEN };
-	float reelTimers = { 0.0f, 0.0f, 0.0f };
-	float reelScrollOffsets = { 0.0f, 0.0f, 0.0f };
-	bool reelActive = { false, false, false };
+	std::array<int, 3> reels = { 7, 7, 7 };
+	std::array<float, 3> reelTimers = { 0.0f, 0.0f, 0.0f };
+	std::array<float, 3> reelScrollOffsets = { 0.0f, 0.0f, 0.0f };
+	std::array<bool, 3> reelActive = { false, false, false };
 
-	Texture2D symbolTextures[SYMBOL_COUNT];
+	std::array<Texture2D, SYMBOL_COUNT> symbolTextures{};
 	bool texturesLoaded = false;
 
 	float leverAngle = 0.0f;
 	float winFlashTimer = 0.0f;
 	bool lastSpinWon = false;
+	bool isFreeRespin = false;
 	string resultText = "";
+	string bonusSubText = "";
 
 	default_random_engine generator{ random_device{}() };
 	uniform_int_distribution<int> symbolDist{ 0, SYMBOL_COUNT - 1 };
 
-	string getSymbolName(int sym)
+	string getSymbolName(int val)
 	{
-		switch ((SymbolType)sym)
+		switch (val)
 		{
-		case CHERRY:     return "Cherry";
-		case LEMON:      return "Lemon";
-		case WATERMELON: return "Watermelon";
-		case BELL:       return "Bell";
-		case DIAMOND:    return "Diamond";
-		case SEVEN:      return "Lucky 7";
-		default:         return "Symbol";
+		case 0: return "Cherry (0)";
+		case 1: return "Lemon (1)";
+		case 2: return "Orange (2)";
+		case 3: return "Plum (3)";
+		case 4: return "Watermelon (4)";
+		case 5: return "Grapes (5)";
+		case 6: return "Horseshoe (6)";
+		case 7: return "Lucky 7";
+		case 8: return "Bell (8)";
+		case 9: return "Diamond (9)";
+		default: return "Symbol";
 		}
 	}
 
@@ -648,64 +655,91 @@ private:
 		{
 			Image img = GenImageColor(140, 140, BLANK);
 
-			switch ((SymbolType)i)
+			switch (i)
 			{
-			case CHERRY:
-				ImageDrawCircle(&img, 50, 92, 24, RED);
-				ImageDrawCircle(&img, 43, 85, 6, PINK);
-				ImageDrawCircle(&img, 92, 85, 24, MAROON);
-				ImageDrawCircle(&img, 85, 78, 6, PINK);
-				ImageDrawLineEx(&img, { 50, 68 }, { 75, 25 }, 6, DARKGREEN);
-				ImageDrawLineEx(&img, { 92, 61 }, { 75, 25 }, 6, DARKGREEN);
-				ImageDrawCircle(&img, 82, 28, 10, GREEN);
+			case 0: // Cherry (0)
+				ImageDrawCircle(&img, 50, 92, 23, RED);
+				ImageDrawCircle(&img, 92, 85, 23, MAROON);
+				ImageDrawLineEx(&img, { 50, 69 }, { 75, 26 }, 6, DARKGREEN);
+				ImageDrawLineEx(&img, { 92, 62 }, { 75, 26 }, 6, DARKGREEN);
+				ImageDrawCircle(&img, 82, 29, 9, GREEN);
 				break;
 
-			case LEMON:
-				ImageDrawCircle(&img, 70, 72, 42, YELLOW);
-				ImageDrawCircle(&img, 30, 72, 13, GOLD);
-				ImageDrawCircle(&img, 110, 72, 13, GOLD);
-				ImageDrawCircle(&img, 55, 58, 8, RAYWHITE);
-				ImageDrawCircle(&img, 75, 26, 11, DARKGREEN);
+			case 1: // Lemon (1)
+				ImageDrawCircle(&img, 70, 72, 40, YELLOW);
+				ImageDrawCircle(&img, 32, 72, 12, GOLD);
+				ImageDrawCircle(&img, 108, 72, 12, GOLD);
+				ImageDrawCircle(&img, 75, 28, 10, DARKGREEN);
 				break;
 
-			case WATERMELON:
-				ImageDrawCircle(&img, 70, 70, 48, DARKGREEN);
-				ImageDrawCircle(&img, 70, 70, 40, GREEN);
-				ImageDrawCircle(&img, 70, 70, 34, RED);
-				ImageDrawCircle(&img, 55, 60, 4, BLACK);
-				ImageDrawCircle(&img, 85, 60, 4, BLACK);
-				ImageDrawCircle(&img, 70, 82, 4, BLACK);
-				ImageDrawCircle(&img, 58, 78, 4, BLACK);
-				ImageDrawCircle(&img, 82, 78, 4, BLACK);
+			case 2: // Orange (2)
+				ImageDrawCircle(&img, 70, 74, 42, ORANGE);
+				ImageDrawCircle(&img, 56, 60, 8, GOLD);
+				ImageDrawRectangle(&img, 67, 24, 6, 12, DARKBROWN);
+				ImageDrawCircle(&img, 78, 28, 9, GREEN);
 				break;
 
-			case BELL:
-				ImageDrawCircle(&img, 70, 26, 10, ORANGE);
-				ImageDrawTriangle(&img, { 70, 26 }, { 26, 105 }, { 114, 105 }, GOLD);
-				ImageDrawRectangle(&img, 22, 98, 96, 14, ORANGE);
-				ImageDrawCircle(&img, 70, 114, 13, DARKBROWN);
+			case 3: // Plum (3)
+				ImageDrawCircle(&img, 70, 74, 40, PURPLE);
+				ImageDrawCircle(&img, 56, 60, 8, VIOLET);
+				ImageDrawLineEx(&img, { 70, 34 }, { 76, 20 }, 5, DARKBROWN);
 				break;
 
-			case DIAMOND:
-				ImageDrawTriangle(&img, { 42, 26 }, { 20, 58 }, { 70, 58 }, SKYBLUE);
-				ImageDrawTriangle(&img, { 98, 26 }, { 70, 58 }, { 120, 58 }, BLUE);
-				ImageDrawRectangle(&img, 42, 26, 56, 32, SKYBLUE);
-				ImageDrawTriangle(&img, { 20, 58 }, { 70, 120 }, { 120, 58 }, BLUE);
-				ImageDrawTriangle(&img, { 45, 58 }, { 70, 120 }, { 95, 58 }, SKYBLUE);
+			case 4: // Watermelon (4)
+				ImageDrawCircle(&img, 70, 70, 46, DARKGREEN);
+				ImageDrawCircle(&img, 70, 70, 38, GREEN);
+				ImageDrawCircle(&img, 70, 70, 32, RED);
+				ImageDrawCircle(&img, 56, 60, 4, BLACK);
+				ImageDrawCircle(&img, 84, 60, 4, BLACK);
+				ImageDrawCircle(&img, 70, 80, 4, BLACK);
 				break;
 
-			case SEVEN:
+			case 5: // Grapes (5)
+				ImageDrawCircle(&img, 56, 56, 15, DARKPURPLE);
+				ImageDrawCircle(&img, 84, 56, 15, PURPLE);
+				ImageDrawCircle(&img, 70, 56, 15, VIOLET);
+				ImageDrawCircle(&img, 62, 78, 15, PURPLE);
+				ImageDrawCircle(&img, 78, 78, 15, DARKPURPLE);
+				ImageDrawCircle(&img, 70, 98, 15, VIOLET);
+				ImageDrawLineEx(&img, { 70, 42 }, { 70, 22 }, 5, DARKGREEN);
+				break;
+
+			case 6: // Horseshoe (6)
+				ImageDrawCircle(&img, 70, 72, 42, LIGHTGRAY);
+				ImageDrawCircle(&img, 70, 72, 24, RAYWHITE);
+				ImageDrawRectangle(&img, 26, 26, 88, 34, RAYWHITE);
+				ImageDrawRectangle(&img, 28, 42, 18, 32, GRAY);
+				ImageDrawRectangle(&img, 94, 42, 18, 32, GRAY);
+				break;
+
+			case 7: // Lucky 7
 				ImageDrawRectangle(&img, 30, 24, 80, 22, GOLD);
 				ImageDrawLineEx(&img, { 102, 34 }, { 52, 116 }, 22, GOLD);
 				ImageDrawRectangle(&img, 34, 28, 72, 14, RED);
 				ImageDrawLineEx(&img, { 98, 36 }, { 54, 112 }, 14, RED);
 				break;
 
-			default:
+			case 8: // Bell (8)
+				ImageDrawCircle(&img, 70, 26, 10, ORANGE);
+				ImageDrawTriangle(&img, { 70, 26 }, { 26, 105 }, { 114, 105 }, GOLD);
+				ImageDrawRectangle(&img, 22, 98, 96, 14, ORANGE);
+				ImageDrawCircle(&img, 70, 114, 13, DARKBROWN);
+				break;
+
+			case 9: // Diamond (9)
+				ImageDrawTriangle(&img, { 42, 26 }, { 20, 58 }, { 70, 58 }, SKYBLUE);
+				ImageDrawTriangle(&img, { 98, 26 }, { 70, 58 }, { 120, 58 }, BLUE);
+				ImageDrawRectangle(&img, 42, 26, 56, 32, SKYBLUE);
+				ImageDrawTriangle(&img, { 20, 58 }, { 70, 120 }, { 120, 58 }, BLUE);
+				ImageDrawTriangle(&img, { 45, 58 }, { 70, 120 }, { 95, 58 }, SKYBLUE);
 				break;
 			}
 
-			symbolTextures[i] = LoadTextureFromImage(img);
+			// Draw value badge (0-9) in top-left corner of each symbol so Straight Runs & Sum=21 are easy to spot
+			ImageDrawCircle(&img, 22, 22, 16, BLACK);
+			ImageDrawText(&img, TextFormat("%d", i), 16, 12, 20, (i == 7 || i == 9 || i == 0) ? GOLD : WHITE);
+
+			symbolTextures.at(i) = LoadTextureFromImage(img);
 			UnloadImage(img);
 		}
 
@@ -718,12 +752,14 @@ private:
 		leverAngle = 0.0f;
 		winFlashTimer = 0.0f;
 		lastSpinWon = false;
+		isFreeRespin = false;
 		resultText = "";
+		bonusSubText = "";
 		for (int i = 0; i < 3; i++)
 		{
-			reelTimers[i] = 0.0f;
-			reelScrollOffsets[i] = 0.0f;
-			reelActive[i] = false;
+			reelTimers.at(i) = 0.0f;
+			reelScrollOffsets.at(i) = 0.0f;
+			reelActive.at(i) = false;
 		}
 	}
 
@@ -735,15 +771,103 @@ private:
 			state = SPINNING;
 			leverAngle = 65.0f;
 			lastSpinWon = false;
+			isFreeRespin = false;
 			resultText = "";
+			bonusSubText = "";
 
 			for (int i = 0; i < 3; i++)
 			{
-				reelActive[i] = true;
-				reelTimers[i] = 1.0f + (i * 0.55f);
-				reels[i] = symbolDist(generator);
+				reelActive.at(i) = true;
+				reelTimers.at(i) = 1.0f + (i * 0.55f);
+				reels.at(i) = symbolDist(generator);
 			}
 		}
+	}
+
+	// Evaluates all 8 rules from your original paytable
+	void evaluateSpinResults()
+	{
+		int r0 = reels.at(0);
+		int r1 = reels.at(1);
+		int r2 = reels.at(2);
+
+		// Rule 8 Check: Exactly Two 7s -> Free Respin on the 3rd Reel!
+		int sevenCount = (r0 == 7 ? 1 : 0) + (r1 == 7 ? 1 : 0) + (r2 == 7 ? 1 : 0);
+		if (sevenCount == 2 && !isFreeRespin)
+		{
+			// Move the two 7s into slots 0 & 1 and respin the 3rd reel for free!
+			reels.at(0) = 7;
+			reels.at(1) = 7;
+			reels.at(2) = symbolDist(generator);
+			reelActive.at(2) = true;
+			reelTimers.at(2) = 1.2f;
+			isFreeRespin = true;
+			bonusSubText = "TWO 7s! FREE RESPIN ON REEL 3!";
+			return; // Stay in SPINNING state while reel 3 respins
+		}
+
+		int totalWinnings = 0;
+		bool allThreeMatch = (r0 == r1 && r1 == r2);
+		bool anyTwoMatch = (r0 == r1 || r1 == r2 || r0 == r2);
+		bool isStraightRun = ((r1 == r0 + 1 && r2 == r1 + 1) || (r1 == r0 - 1 && r2 == r1 - 1));
+		int sum = r0 + r1 + r2;
+
+		// Primary Line Payouts (Highest wins)
+		if (allThreeMatch && r0 == 7)
+		{
+			totalWinnings = bet * 15;
+			resultText = "MEGA JACKPOT! [7][7][7] -> 15x Bet ($" + to_string(totalWinnings) + ")!";
+		}
+		else if (allThreeMatch && (r0 == 9 || r0 == 0))
+		{
+			totalWinnings = bet * 8;
+			resultText = "MINI JACKPOT! Triple " + getSymbolName(r0) + " -> 8x Bet ($" + to_string(totalWinnings) + ")!";
+		}
+		else if (allThreeMatch)
+		{
+			totalWinnings = bet * 4;
+			resultText = "TRIPLE MATCH! Three " + getSymbolName(r0) + "s -> 4x Bet ($" + to_string(totalWinnings) + ")!";
+		}
+		else if (isStraightRun)
+		{
+			totalWinnings = bet * 3;
+			resultText = "STRAIGHT RUN (" + to_string(r0) + "-" + to_string(r1) + "-" + to_string(r2) + ") -> 3x Bet ($" + to_string(totalWinnings) + ")!";
+		}
+		else if (anyTwoMatch)
+		{
+			totalWinnings = (int)(bet * 1.5f);
+			resultText = "PAIR MATCH! Any 2 Match -> 1.5x Bet ($" + to_string(totalWinnings) + ")!";
+		}
+
+		// Rule 7: Sum Equals 21 -> Lucky 21 Bonus (+2x Bet)
+		if (sum == 21)
+		{
+			int luckyBonus = bet * 2;
+			totalWinnings += luckyBonus;
+			if (resultText.empty())
+			{
+				resultText = "LUCKY 21 BONUS! (" + to_string(r0) + "+" + to_string(r1) + "+" + to_string(r2) + "=21) -> +2x Bet ($" + to_string(totalWinnings) + ")!";
+			}
+			else
+			{
+				bonusSubText = "+ LUCKY 21 BONUS! Total Won: $" + to_string(totalWinnings) + "!";
+			}
+		}
+
+		if (totalWinnings > 0)
+		{
+			balance += totalWinnings;
+			lastSpinWon = true;
+			winFlashTimer = 2.5f;
+		}
+		else
+		{
+			lastSpinWon = false;
+			resultText = "No match (" + to_string(r0) + " - " + to_string(r1) + " - " + to_string(r2) + "). Better luck next spin!";
+		}
+
+		isFreeRespin = false;
+		state = ROUND_OVER;
 	}
 
 	void DrawReel(int index, float x, float y, float width, float height)
@@ -753,15 +877,15 @@ private:
 
 		BeginScissorMode((int)x, (int)y, (int)width, (int)height);
 
-		if (reelActive[index])
+		if (reelActive.at(index))
 		{
-			int baseIdx = (int)(reelScrollOffsets[index] / height);
-			float subOffset = fmodf(reelScrollOffsets[index], height);
+			int baseIdx = (int)(reelScrollOffsets.at(index) / height);
+			float subOffset = fmodf(reelScrollOffsets.at(index), height);
 
 			for (int row = -1; row <= 1; row++)
 			{
-				int symIdx = abs(baseIdx + row + index * 2) % SYMBOL_COUNT;
-				Texture2D tex = symbolTextures[symIdx];
+				int symIdx = abs(baseIdx + row + index * 3) % SYMBOL_COUNT;
+				Texture2D tex = symbolTextures.at(symIdx);
 
 				float drawX = x + (width - tex.width) / 2.0f;
 				float drawY = y + (height - tex.height) / 2.0f + (row * height) + subOffset;
@@ -770,7 +894,7 @@ private:
 		}
 		else
 		{
-			Texture2D tex = symbolTextures[reels[index]];
+			Texture2D tex = symbolTextures.at(reels.at(index));
 			float drawX = x + (width - tex.width) / 2.0f;
 			float drawY = y + (height - tex.height) / 2.0f;
 			DrawTexture(tex, (int)drawX, (int)drawY, WHITE);
@@ -783,19 +907,40 @@ private:
 		DrawRectangleLinesEx(reelBox, 5, borderColor);
 	}
 
+	void DrawPaytablePanel()
+	{
+		Rectangle panel = { 40, 260, 470, 560 };
+		DrawRectangleRounded(panel, 0.06f, 10, { 25, 20, 25, 235 });
+		DrawRectangleRoundedLinesEx(panel, 0.06f, 10, 4, GOLD);
+
+		DrawTextEx(fontCastellarRegular, "SLOTS PAYTABLE", { 125, 280 }, 30, 2, GOLD);
+		DrawLineEx({ 65, 322 }, { 485, 322 }, 2, GOLD);
+
+		DrawTextEx(fontCastellarRegular, "[7][7][7]  ->  15x Bet", { 65, 345 }, 22, 1, GOLD);
+		DrawTextEx(fontCastellarRegular, "[9][9][9]  ->  8x Bet", { 65, 395 }, 22, 1, SKYBLUE);
+		DrawTextEx(fontCastellarRegular, "[0][0][0]  ->  8x Bet", { 65, 445 }, 22, 1, PINK);
+		DrawTextEx(fontCastellarRegular, "Any 3 Match -> 4x Bet", { 65, 495 }, 22, 1, RAYWHITE);
+		DrawTextEx(fontCastellarRegular, "Straight Run -> 3x Bet", { 65, 545 }, 22, 1, RAYWHITE);
+		DrawTextEx(fontCastellarRegular, "Any 2 Match -> 1.5x Bet", { 65, 595 }, 22, 1, LIGHTGRAY);
+		DrawTextEx(fontCastellarRegular, "Sum = 21 -> +2x Bonus", { 65, 645 }, 22, 1, GREEN);
+		DrawTextEx(fontCastellarRegular, "Two 7s -> Free 3rd Respin", { 65, 695 }, 22, 1, YELLOW);
+	}
+
 	void DrawSlotMachine(Rectangle& leverHitbox)
 	{
-		Rectangle cabinet = { 560, 270, 740, 560 };
+		DrawPaytablePanel();
+
+		Rectangle cabinet = { 560, 260, 740, 560 };
 		DrawRectangleRounded(cabinet, 0.08f, 12, { 155, 25, 35, 255 });
 		DrawRectangleRoundedLinesEx(cabinet, 0.08f, 12, 8, GOLD);
 
-		Rectangle marquee = { 610, 300, 640, 80 };
+		Rectangle marquee = { 610, 290, 640, 80 };
 		DrawRectangleRounded(marquee, 0.2f, 8, { 30, 15, 20, 255 });
 		DrawRectangleRoundedLinesEx(marquee, 0.2f, 8, 4, GOLD);
-		DrawTextEx(fontCastellarRegular, "LUCKY 777 SLOTS", { 715, 320 }, 42, 2, GOLD);
+		DrawTextEx(fontCastellarRegular, "LUCKY 777 SLOTS", { 715, 310 }, 42, 2, GOLD);
 
 		float startX = 620.0f;
-		float reelY = 420.0f;
+		float reelY = 410.0f;
 		float reelWidth = 190.0f;
 		float reelHeight = 230.0f;
 		float spacing = 25.0f;
@@ -805,15 +950,22 @@ private:
 			DrawReel(i, startX + i * (reelWidth + spacing), reelY, reelWidth, reelHeight);
 		}
 
-		Rectangle infoPlate = { 610, 690, 640, 95 };
+		// Live Sum & Status Plate inside cabinet
+		int currentSum = reels.at(0) + reels.at(1) + reels.at(2);
+		Rectangle infoPlate = { 610, 680, 640, 95 };
 		DrawRectangleRounded(infoPlate, 0.15f, 8, BLACK);
 		DrawRectangleRoundedLinesEx(infoPlate, 0.15f, 8, 3, GOLD);
-		DrawTextEx(fontCastellarRegular, "TRIPLE 7s  =  10x BET (JACKPOT)", { 665, 705 }, 26, 2, GOLD);
-		DrawTextEx(fontCastellarRegular, "ANY 3 MATCHING SYMBOLS  =  2x BET", { 655, 742 }, 24, 2, RAYWHITE);
+		DrawTextEx(fontCastellarRegular, "0=CHERRY   7=LUCKY 7   9=DIAMOND", { 655, 695 }, 23, 2, GOLD);
 
-		DrawRectangle(1300, 500, 35, 80, DARKGRAY);
+		string sumDisplay = reelActive.at(0) || reelActive.at(1) || reelActive.at(2)
+			? "ROLLING..."
+			: ("REEL SUM: " + to_string(currentSum) + (currentSum == 21 ? " (LUCKY 21!)" : ""));
+		DrawTextEx(fontCastellarRegular, sumDisplay.c_str(), { 765, 735 }, 24, 2, currentSum == 21 ? GREEN : RAYWHITE);
+
+		// Side Pull-Lever
+		DrawRectangle(1300, 490, 35, 80, DARKGRAY);
 		float rad = leverAngle * DEG2RAD;
-		Vector2 pivot = { 1320, 540 };
+		Vector2 pivot = { 1320, 530 };
 		Vector2 knobPos = { pivot.x + 55.0f + sinf(rad) * 45.0f, pivot.y - 180.0f + cosf(rad) * 180.0f };
 
 		DrawLineEx(pivot, knobPos, 14, LIGHTGRAY);
@@ -830,7 +982,7 @@ public:
 		{
 			for (int i = 0; i < SYMBOL_COUNT; i++)
 			{
-				UnloadTexture(symbolTextures[i]);
+				UnloadTexture(symbolTextures.at(i));
 			}
 		}
 	}
@@ -859,7 +1011,7 @@ public:
 
 		float dt = GetFrameTime();
 
-		Rectangle leverHitbox = { 1340, 325, 70, 70 };
+		Rectangle leverHitbox = { 1340, 315, 70, 70 };
 		DrawSlotMachine(leverHitbox);
 
 		bool exitHover = CheckCollisionPointRec(mousePosition, scale_transform_rect(exitButton));
@@ -903,52 +1055,29 @@ public:
 		}
 		else if (state == SPINNING)
 		{
-			DrawTextEx(fontCastellarRegular, "Spinning...", { 845, 880 }, 36, 2, BLACK);
+			const char* spinStatus = isFreeRespin ? bonusSubText.c_str() : "Spinning...";
+			DrawTextEx(fontCastellarRegular, spinStatus, { 750, 880 }, 34, 2, isFreeRespin ? DARKGREEN : BLACK);
 
 			bool anyStillSpinning = false;
 			for (int i = 0; i < 3; i++)
 			{
-				if (reelActive[i])
+				if (reelActive.at(i))
 				{
 					anyStillSpinning = true;
-					reelTimers[i] -= dt;
-					reelScrollOffsets[i] += 1800.0f * dt;
+					reelTimers.at(i) -= dt;
+					reelScrollOffsets.at(i) += 1800.0f * dt;
 
-					if (reelTimers[i] <= 0.0f)
+					if (reelTimers.at(i) <= 0.0f)
 					{
-						reelActive[i] = false;
-						reelScrollOffsets[i] = 0.0f;
+						reelActive.at(i) = false;
+						reelScrollOffsets.at(i) = 0.0f;
 					}
 				}
 			}
 
 			if (!anyStillSpinning)
 			{
-				if (reels[0] == reels[1] && reels[1] == reels[2])
-				{
-					lastSpinWon = true;
-					winFlashTimer = 2.0f;
-
-					if (reels[0] == SEVEN)
-					{
-						int winnings = bet * 10;
-						balance += winnings;
-						resultText = "!! JACKPOT !! Triple 7s! You won $" + to_string(winnings) + "!";
-					}
-					else
-					{
-						int winnings = bet * 2;
-						balance += winnings;
-						resultText = "Match! Three " + getSymbolName(reels[0]) + " icons! You won $" + to_string(winnings) + "!";
-					}
-				}
-				else
-				{
-					lastSpinWon = false;
-					resultText = "No match. Better luck next spin!";
-				}
-
-				state = ROUND_OVER;
+				evaluateSpinResults();
 			}
 		}
 		else if (state == ROUND_OVER)
@@ -964,7 +1093,12 @@ public:
 			}
 
 			Color msgColor = lastSpinWon ? DARKGREEN : BLACK;
-			DrawTextEx(fontCastellarRegular, resultText.c_str(), { 640, 875 }, 38, 2, msgColor);
+			DrawTextEx(fontCastellarRegular, resultText.c_str(), { 560, 855 }, 34, 2, msgColor);
+
+			if (!bonusSubText.empty())
+			{
+				DrawTextEx(fontCastellarRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, DARKGREEN);
+			}
 
 			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
 			DrawTextEx(fontCastellarRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
@@ -994,6 +1128,10 @@ public:
 		}
 	}
 };
+
+
+
+
 
 
 
