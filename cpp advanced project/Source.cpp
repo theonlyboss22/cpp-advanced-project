@@ -1148,12 +1148,12 @@ private:
 
 	int choice = 1; // 1=Red, 2=Black, 3=Even, 4=Odd, 5=Number 
 	int betQuantity = 1; // number of number bets from 1 to 3 
-	int currentBetIndex = 0; // tracks which number bet slot is being placed 
 	int specificNumberBet = 0; // chosen pocket number 0-36 
 	int selectedNumbers[3] = { 0, 0, 0 }; // stores up to 3 chosen numbers 
 	int wagerAmounts[3] = { 0, 0, 0 }; // stores wager for each number bet 
 	int betsPlaced = 0; // total number bets locked in 
-	bool pickingNumberBet = false; // true while placing choice 5 bets 
+	bool standardBetPlaced = false; // tracks if choice 1-4 bet is placed - Zane
+	bool placingBet = false; // true while getBet() is active - Zane
 	bool spun = false; // tracks if the wheel has spun 
 	string resultText = ""; // displays winning pocket and outcome 
 
@@ -1167,9 +1167,11 @@ public:
 		Rectangle choiceButton = { 800, 280, 520, 45 };
 		Rectangle qtyDownButton = { 800, 340, 45, 45 };
 		Rectangle qtyUpButton = { 955, 340, 45, 45 };
-		Rectangle numDownButton = { 800, 400, 45, 45 };
-		Rectangle numUpButton = { 955, 400, 45, 45 };
-		Rectangle placeBetButton = { 1030, 400, 240, 45 };
+		Rectangle numDec10Button = { 740, 400, 55, 45 };
+		Rectangle numDec1Button = { 805, 400, 45, 45 };
+		Rectangle numInc1Button = { 945, 400, 45, 45 };
+		Rectangle numInc10Button = { 1000, 400, 55, 45 };
+		Rectangle placeBetButton = { 800, 470, 260, 45 };
 		Rectangle spinButton = { 800, 620, 220, 50 };
 		Rectangle backButton = { 100, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
 
@@ -1177,35 +1179,45 @@ public:
 		bool choicePressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(choiceButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool qtyDownPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(qtyDownButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool qtyUpPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(qtyUpButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-		bool numDownPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numDownButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-		bool numUpPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numUpButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool numDec10Pressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numDec10Button)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool numDec1Pressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numDec1Button)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool numInc1Pressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numInc1Button)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool numInc10Pressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(numInc10Button)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool placeBetPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(placeBetButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool spinPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(spinButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool spinUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(spinButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 		bool backPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool backUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 
-		// handles choice 1-4 bet locking once - Zane
-		if (choice != 5 && !isBetLocked())
-		{
-			bet = getBet();
-			if (bet == -1 || bet == 0)
-			{
-				return;
-			}
-			if (isBetLocked())
-			{
-				balance -= bet; // deducts bet for choice 1-4 - Zane
-			}
-		}
-
-		// runs getBet() for the active number bet after clicking Place Bet - Zane
-		if (choice == 5 && pickingNumberBet && betsPlaced < betQuantity)
+		// opens getBet() only after clicking Place Bet for choice 1-4 - Zane
+		if (choice != 5 && placingBet && !standardBetPlaced)
 		{
 			int enteredBet = getBet();
 			if (enteredBet == -1)
 			{
-				pickingNumberBet = false;
+				placingBet = false;
+				return;
+			}
+			if (isBetLocked() && enteredBet > 0)
+			{
+				bet = enteredBet;
+				balance -= bet; // deducts bet for choice 1-4 - Zane
+				standardBetPlaced = true;
+				placingBet = false;
+			}
+			else
+			{
+				return;
+			}
+		}
+
+		// opens getBet() for each number bet slot after clicking Place Bet - Zane
+		if (choice == 5 && placingBet && betsPlaced < betQuantity)
+		{
+			int enteredBet = getBet();
+			if (enteredBet == -1)
+			{
+				placingBet = false;
 				return;
 			}
 			if (isBetLocked() && enteredBet > 0)
@@ -1215,7 +1227,7 @@ public:
 				balance -= enteredBet; // deducts wager for this number bet - Zane
 				betsPlaced++;
 				specificNumberBet = 0;
-				pickingNumberBet = false;
+				placingBet = false;
 				resetBetLock(); // resets lock so the next button click opens getBet() fresh - Zane
 			}
 			else
@@ -1228,12 +1240,22 @@ public:
 		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK); // draws title - Zane
 		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK); // draws balance - Zane
 
-		if (choicePressed && !spun && betsPlaced == 0 && !pickingNumberBet)
+		if (choicePressed && !spun && !placingBet && !standardBetPlaced && betsPlaced == 0)
 		{
 			choice = (choice % 5) + 1; // cycles bet choice 1 to 5 - Zane
 		}
 
-		if (choice == 5 && !spun && !pickingNumberBet)
+		if (choice != 5 && !spun && !placingBet && !standardBetPlaced)
+		{
+			if (placeBetPressed && balance > 0)
+			{
+				resetBetLock();
+				placingBet = true; // enters bet screen for choice 1-4 - Zane
+				return;
+			}
+		}
+
+		if (choice == 5 && !spun && !placingBet)
 		{
 			if (qtyDownPressed && betQuantity > 1 && betsPlaced < betQuantity - 1)
 			{
@@ -1243,20 +1265,28 @@ public:
 			{
 				betQuantity++; // increases bet quantity (max 3) - Zane
 			}
-			if (numDownPressed && specificNumberBet > 0)
+			if (numDec10Pressed)
 			{
-				specificNumberBet--; // decreases pocket number (min 0) - Zane
+				specificNumberBet = (specificNumberBet - 10 >= 0) ? specificNumberBet - 10 : 0; // decreases number by 10 - Zane
 			}
-			if (numUpPressed && specificNumberBet < 36)
+			if (numDec1Pressed && specificNumberBet > 0)
 			{
-				specificNumberBet++; // increases pocket number (max 36) - Zane
+				specificNumberBet--; // decreases number by 1 - Zane
+			}
+			if (numInc1Pressed && specificNumberBet < 36)
+			{
+				specificNumberBet++; // increases number by 1 - Zane
+			}
+			if (numInc10Pressed)
+			{
+				specificNumberBet = (specificNumberBet + 10 <= 36) ? specificNumberBet + 10 : 36; // increases number by 10 - Zane
 			}
 
 			// starts getBet() for the next number bet when clicked - Zane
 			if (placeBetPressed && betsPlaced < betQuantity && balance > 0)
 			{
 				resetBetLock();
-				pickingNumberBet = true;
+				placingBet = true; // enters bet screen for current number bet
 				return;
 			}
 		}
@@ -1364,6 +1394,14 @@ public:
 		// draws choice button - Zane
 		DrawRectangleRec(choiceButton, BLACK);
 		DrawTextEx(fontCastellarRegular, choiceLabel.c_str(), { choiceButton.x + 15, choiceButton.y + 10 }, 24, 2, WHITE);
+		
+		// draws place bet button for choices 1-4 - Zan
+		if (choice != 5)
+		{
+			string label = standardBetPlaced ? ("Bet Placed: $" + to_string(bet)) : "Place Bet";
+			DrawRectangleRec(placeBetButton, BLACK);
+			DrawTextEx(fontCastellarRegular, label.c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
+		}
 
 		// draws choice 5 controls and placed bets - Zane
 		if (choice == 5)
@@ -1374,11 +1412,15 @@ public:
 			DrawRectangleRec(qtyUpButton, BLACK);
 			DrawTextEx(fontCastellarRegular, "+", { qtyUpButton.x + 14, qtyUpButton.y + 8 }, 30, 2, WHITE);
 
-			DrawRectangleRec(numDownButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "-", { numDownButton.x + 14, numDownButton.y + 8 }, 30, 2, WHITE);
-			DrawTextEx(fontCastellarRegular, ("#" + to_string(specificNumberBet)).c_str(), { 865, 408 }, 26, 2, BLACK);
-			DrawRectangleRec(numUpButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "+", { numUpButton.x + 14, numUpButton.y + 8 }, 30, 2, WHITE);
+			DrawRectangleRec(numDec10Button, BLACK);
+			DrawTextEx(fontCastellarRegular, "-10", { numDec10Button.x + 8, numDec10Button.y + 10 }, 22, 2, WHITE);
+			DrawRectangleRec(numDec1Button, BLACK);
+			DrawTextEx(fontCastellarRegular, "-", { numDec1Button.x + 14, numDec1Button.y + 8 }, 30, 2, WHITE);
+			DrawTextEx(fontCastellarRegular, ("#" + to_string(specificNumberBet)).c_str(), { 862, 408 }, 26, 2, BLACK);
+			DrawRectangleRec(numInc1Button, BLACK);
+			DrawTextEx(fontCastellarRegular, "+", { numInc1Button.x + 14, numInc1Button.y + 8 }, 30, 2, WHITE);
+			DrawRectangleRec(numInc10Button, BLACK);
+			DrawTextEx(fontCastellarRegular, "+10", { numInc10Button.x + 8, numInc10Button.y + 10 }, 22, 2, WHITE);
 
 			DrawRectangleRec(placeBetButton, BLACK);
 			DrawTextEx(fontCastellarRegular, ("Place Bet (" + to_string(betsPlaced) + "/" + to_string(betQuantity) + ")").c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
@@ -1386,7 +1428,7 @@ public:
 			for (int i = 0; i < betsPlaced; i++)
 			{
 				string betLine = "Bet " + to_string(i + 1) + ": #" + to_string(selectedNumbers[i]) + " ($" + to_string(wagerAmounts[i]) + ")";
-				DrawTextEx(fontCastellarRegular, betLine.c_str(), { 800, 480.0f + (i * 25) }, 20, 2, BLACK);
+				DrawTextEx(fontCastellarRegular, betLine.c_str(), { 800, 525.0f + (i * 25) }, 20, 2, BLACK);
 			}
 		}
 
@@ -2040,7 +2082,8 @@ int main()
 	background = LoadTexture("assets/background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
-	fontCastellarRegular = LoadFontEx("assets/Castellar.ttf", 50, NULL, 0); // gets font from assets folder and loads it in memory - Dom
+	fontCastellarRegular = LoadFontEx("assets/Castellar.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
+	SetTextureFilter(fontCastellarRegular.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
 
