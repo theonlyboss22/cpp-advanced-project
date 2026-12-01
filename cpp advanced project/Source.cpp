@@ -22,7 +22,7 @@ map<string, Texture2D> cardTextures;
 RenderTexture2D canvas;
 Texture2D background;
 Vector2 mousePosition;
-Font fontCastellarRegular;
+Font fontInterRegular;
 float scale;
 float offsetX;
 float offsetY;
@@ -98,9 +98,9 @@ public:
 		bool backButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 		bool backButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 
-		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
-		DrawTextEx(fontCastellarRegular, "Select your bet amount:", { 800, 300 }, 30, 2, BLACK);
-		DrawTextEx(fontCastellarRegular, to_string(betAmount).c_str(), { 800, 450 }, 50, 2, BLACK);
+		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, "Select your bet amount:", { 800, 300 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, to_string(betAmount).c_str(), { 800, 450 }, 50, 2, BLACK);
 		DrawText("+", 800.0f + ((strlen(to_string(betAmount).c_str()) * 30)), 450, 50, WHITE);
 		DrawText("+ 10", 850.0f + ((strlen(to_string(betAmount).c_str()) * 30)), 450, 50, WHITE);
 		DrawText("+ 100", 1000.0f + ((strlen(to_string(betAmount).c_str()) * 30)), 450, 50, WHITE);
@@ -109,9 +109,9 @@ public:
 		DrawText("- 10", 800 - 125, 450, 50, WHITE);
 		DrawText("- 100", 800 - 275, 450, 50, WHITE);
 		DrawText("- 1000", 800 - 475, 450, 50, WHITE);
-		DrawTextEx(fontCastellarRegular, "Lock in bet", { 800, 600 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, "Lock in bet", { 800, 600 }, 30, 2, BLACK);
 		DrawRectangleRec(backButton, BLACK); // draws the button to exit game - Dom
-		DrawTextEx(fontCastellarRegular, "Back", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
 
 		if (betIncreaseButtonPressed && betAmount < balance)
 		{
@@ -151,7 +151,7 @@ public:
 		}
 		if (betLockButtonUp)
 		{
-			DrawTextEx(fontCastellarRegular, "Lock in bet", { 800, 600 }, 30, 2, DARKGRAY);
+			DrawTextEx(fontInterRegular, "Lock in bet", { 800, 600 }, 30, 2, DARKGRAY);
 		}
 		if (betDecreaseButtonPressed && betAmount > 0)
 		{
@@ -304,8 +304,8 @@ private:
 			{
 				int cardIndex = hand[i];
 				cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
-				DrawTextEx(fontCastellarRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
-				DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
 				DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 300.0f }, 0.0f, cardScale, WHITE);
 				lastDisplayedCardPosition = { 400.0f + (i * 100), 300 }; // Update the last displayed card position
 			}
@@ -316,8 +316,8 @@ private:
 			{
 				int cardIndex = hand[i];
 				cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
-				DrawTextEx(fontCastellarRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
-				DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, "Dealer's Hand", { 50, 350 }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 400 }, 30, 2, BLACK);
 				DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 300.0f }, 0.0f, cardScale, WHITE);
 				lastDisplayedCardPosition = { 400.0f + (i * 100), 300 }; // Update the last displayed card position
 			}
@@ -331,8 +331,8 @@ private:
 		{
 			int cardIndex = hand[i];
 			cards[cardIndex].texture = cardTextures[cards[cardIndex].name];
-			DrawTextEx(fontCastellarRegular, "Your Hand", { 50, 650 }, 30, 2, BLACK);
-			DrawTextEx(fontCastellarRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 700 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Your Hand", { 50, 650 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, ("Value: " + to_string(calculateHandValue(hand, count))).c_str(), { 50, 700 }, 30, 2, BLACK);
 			DrawTextureEx(cards[cardIndex].texture, { 400.0f + (i * 100), 600.0f }, 0.0f, cardScale, WHITE);
 			lastDisplayedCardPosition = { 400.0f + (i * 100), 600 }; // Update the last displayed card position
 		}
@@ -404,12 +404,12 @@ private:
 	{
 		if (gameIsOver)
 		{
-			DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
 			bool backButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 			bool backButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
-			DrawTextEx(fontCastellarRegular, gameOverText.c_str(), {800, 520}, 50, 2, BLACK);
+			DrawTextEx(fontInterRegular, gameOverText.c_str(), {800, 520}, 50, 2, BLACK);
 			DrawRectangleRec(backButton, BLACK); // draws the button to exit game - Dom
-			DrawTextEx(fontCastellarRegular, "End Round", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "End Round", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
 
 			if (backButtonPressed)
 			{
@@ -468,12 +468,12 @@ public:
 			}
 		}
 
-		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
+		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
 		DisplayHand(hand, count); // refactored the print hand function to display hand using raylib textures instead of console output. - Dom
 		DisplayDealerHand(dealerHand, dealerCount); // refactored the print dealer hand function to display dealer hand using raylib textures instead of console output. - Dom
 		if (!evaluateHand(currentHandValue, currentDealerHandValue, bet, standing).gameIsOver)
 		{
-			DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance) + " +/- $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance) + " +/- $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
 
 			if (firstPass)
 			{
@@ -487,15 +487,15 @@ public:
 			}
 
 			DrawRectangleRec(forfeitButton, BLACK); // draws the button to exit game - Dom
-			DrawTextEx(fontCastellarRegular, "Forfeit and give up bet", { forfeitButton.x + forfeitButton.width + 25, (forfeitButton.y + (forfeitButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Forfeit and give up bet", { forfeitButton.x + forfeitButton.width + 25, (forfeitButton.y + (forfeitButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(hitButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "Hit", { hitButton.x + hitButton.width + 25, (hitButton.y + (hitButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Hit", { hitButton.x + hitButton.width + 25, (hitButton.y + (hitButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(standButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "Stand", { standButton.x + standButton.width + 25, (standButton.y + (standButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Stand", { standButton.x + standButton.width + 25, (standButton.y + (standButton.height / 3)) }, 30, 2, BLACK);
 			if (hits < 1)
 			{
 				DrawRectangleRec(doubleDownButton, BLACK);
-				DrawTextEx(fontCastellarRegular, "Double Down", { doubleDownButton.x + doubleDownButton.width + 25, (doubleDownButton.y + (doubleDownButton.height / 3)) }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, "Double Down", { doubleDownButton.x + doubleDownButton.width + 25, (doubleDownButton.y + (doubleDownButton.height / 3)) }, 30, 2, BLACK);
 			}
 
 
@@ -871,17 +871,17 @@ private:
 		DrawRectangleRounded(panel, 0.06f, 10, { 25, 20, 25, 235 });
 		DrawRectangleRoundedLinesEx(panel, 0.06f, 10, 4, GOLD);
 
-		DrawTextEx(fontCastellarRegular, "SLOTS PAYTABLE", { 125, 280 }, 30, 2, GOLD);
+		DrawTextEx(fontInterRegular, "SLOTS PAYTABLE", { 125, 280 }, 30, 2, GOLD);
 		DrawLineEx({ 65, 322 }, { 485, 322 }, 2, GOLD);
 
-		DrawTextEx(fontCastellarRegular, "[7][7][7]  ->  15x Bet", { 65, 345 }, 22, 1, GOLD);
-		DrawTextEx(fontCastellarRegular, "[9][9][9]  ->  8x Bet", { 65, 395 }, 22, 1, SKYBLUE);
-		DrawTextEx(fontCastellarRegular, "[0][0][0]  ->  8x Bet", { 65, 445 }, 22, 1, PINK);
-		DrawTextEx(fontCastellarRegular, "Any 3 Match -> 4x Bet", { 65, 495 }, 22, 1, RAYWHITE);
-		DrawTextEx(fontCastellarRegular, "Straight Run -> 3x Bet", { 65, 545 }, 22, 1, RAYWHITE);
-		DrawTextEx(fontCastellarRegular, "Any 2 Match -> 1.5x Bet", { 65, 595 }, 22, 1, LIGHTGRAY);
-		DrawTextEx(fontCastellarRegular, "Sum = 21 -> +2x Bonus", { 65, 645 }, 22, 1, GREEN);
-		DrawTextEx(fontCastellarRegular, "Two 7s -> Free 3rd Respin", { 65, 695 }, 22, 1, YELLOW);
+		DrawTextEx(fontInterRegular, "[7][7][7]  ->  15x Bet", { 65, 345 }, 22, 1, GOLD);
+		DrawTextEx(fontInterRegular, "[9][9][9]  ->  8x Bet", { 65, 395 }, 22, 1, SKYBLUE);
+		DrawTextEx(fontInterRegular, "[0][0][0]  ->  8x Bet", { 65, 445 }, 22, 1, PINK);
+		DrawTextEx(fontInterRegular, "Any 3 Match -> 4x Bet", { 65, 495 }, 22, 1, RAYWHITE);
+		DrawTextEx(fontInterRegular, "Straight Run -> 3x Bet", { 65, 545 }, 22, 1, RAYWHITE);
+		DrawTextEx(fontInterRegular, "Any 2 Match -> 1.5x Bet", { 65, 595 }, 22, 1, LIGHTGRAY);
+		DrawTextEx(fontInterRegular, "Sum = 21 -> +2x Bonus", { 65, 645 }, 22, 1, GREEN);
+		DrawTextEx(fontInterRegular, "Two 7s -> Free 3rd Respin", { 65, 695 }, 22, 1, YELLOW);
 	}
 
 	void DrawSlotMachine(Rectangle& leverHitbox)
@@ -895,7 +895,7 @@ private:
 		Rectangle marquee = { 610, 290, 640, 80 };
 		DrawRectangleRounded(marquee, 0.2f, 8, { 30, 15, 20, 255 });
 		DrawRectangleRoundedLinesEx(marquee, 0.2f, 8, 4, GOLD);
-		DrawTextEx(fontCastellarRegular, "LUCKY 777 SLOTS", { 715, 310 }, 42, 2, GOLD);
+		DrawTextEx(fontInterRegular, "LUCKY 777 SLOTS", { 715, 310 }, 42, 2, GOLD);
 
 		float startX = 620.0f;
 		float reelY = 410.0f;
@@ -913,12 +913,12 @@ private:
 		Rectangle infoPlate = { 610, 680, 640, 95 };
 		DrawRectangleRounded(infoPlate, 0.15f, 8, BLACK);
 		DrawRectangleRoundedLinesEx(infoPlate, 0.15f, 8, 3, GOLD);
-		DrawTextEx(fontCastellarRegular, "0=CHERRY   7=LUCKY 7   9=DIAMOND", { 655, 695 }, 23, 2, GOLD);
+		DrawTextEx(fontInterRegular, "0=CHERRY   7=LUCKY 7   9=DIAMOND", { 655, 695 }, 23, 2, GOLD);
 
 		string sumDisplay = reelActive.at(0) || reelActive.at(1) || reelActive.at(2)
 			? "ROLLING..."
 			: ("REEL SUM: " + to_string(currentSum) + (currentSum == 21 ? " (LUCKY 21!)" : ""));
-		DrawTextEx(fontCastellarRegular, sumDisplay.c_str(), { 765, 735 }, 24, 2, currentSum == 21 ? GREEN : RAYWHITE);
+		DrawTextEx(fontInterRegular, sumDisplay.c_str(), { 765, 735 }, 24, 2, currentSum == 21 ? GREEN : RAYWHITE);
 
 		// Side Pull-Lever
 		DrawRectangle(1300, 490, 35, 80, DARKGRAY);
@@ -950,8 +950,8 @@ public:
 		setName("Slots");
 
 		DrawTexture(background, 0, 0, WHITE);
-		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
-		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance) + "   |   Bet: $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
+		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance) + "   |   Bet: $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
 
 		if (!isBetLocked())
 		{
@@ -987,12 +987,12 @@ public:
 			}
 
 			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
-			DrawTextEx(fontCastellarRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
 
 			if (balance >= bet)
 			{
 				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
-				DrawTextEx(fontCastellarRegular, "Spin Reels", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, "Spin Reels", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
 
 				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
 				{
@@ -1001,7 +1001,7 @@ public:
 			}
 			else
 			{
-				DrawTextEx(fontCastellarRegular, "Insufficient balance to spin!", { 730, 880 }, 34, 2, RED);
+				DrawTextEx(fontInterRegular, "Insufficient balance to spin!", { 730, 880 }, 34, 2, RED);
 			}
 
 			if (exitPressed)
@@ -1014,7 +1014,7 @@ public:
 		else if (state == SPINNING)
 		{
 			const char* spinStatus = isFreeRespin ? bonusSubText.c_str() : "Spinning...";
-			DrawTextEx(fontCastellarRegular, spinStatus, { 750, 880 }, 34, 2, isFreeRespin ? YELLOW : BLACK);
+			DrawTextEx(fontInterRegular, spinStatus, { 750, 880 }, 34, 2, isFreeRespin ? YELLOW : BLACK);
 
 			bool anyStillSpinning = false;
 			for (int i = 0; i < 3; i++)
@@ -1051,20 +1051,20 @@ public:
 			}
 
 			Color msgColor = lastSpinWon ? YELLOW : BLACK;
-			DrawTextEx(fontCastellarRegular, resultText.c_str(), { 560, 855 }, 34, 2, msgColor);
+			DrawTextEx(fontInterRegular, resultText.c_str(), { 560, 855 }, 34, 2, msgColor);
 
 			if (!bonusSubText.empty())
 			{
-				DrawTextEx(fontCastellarRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, YELLOW);
+				DrawTextEx(fontInterRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, YELLOW);
 			}
 
 			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
-			DrawTextEx(fontCastellarRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
 
 			if (balance >= bet)
 			{
 				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
-				DrawTextEx(fontCastellarRegular, "Spin Again", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
+				DrawTextEx(fontInterRegular, "Spin Again", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
 
 				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
 				{
@@ -1073,7 +1073,7 @@ public:
 			}
 			else
 			{
-				DrawTextEx(fontCastellarRegular, "Out of funds! Exit to Menu.", { 800, 990 }, 30, 2, RED);
+				DrawTextEx(fontInterRegular, "Out of funds! Exit to Menu.", { 800, 990 }, 30, 2, RED);
 			}
 
 			if (exitPressed)
@@ -1195,8 +1195,8 @@ public:
 		}
 
 		DrawTexture(background, 0, 0, WHITE); // draws background image - Zane
-		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK); // draws title - Zane
-		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK); // draws balance - Zane
+		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK); // draws title - Zane
+		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK); // draws balance - Zane
 
 		if (choicePressed && !spun && !placingBet && !standardBetPlaced && betsPlaced == 0)
 		{
@@ -1351,58 +1351,58 @@ public:
 
 		// draws choice button - Zane
 		DrawRectangleRec(choiceButton, BLACK);
-		DrawTextEx(fontCastellarRegular, choiceLabel.c_str(), { choiceButton.x + 15, choiceButton.y + 10 }, 24, 2, WHITE);
+		DrawTextEx(fontInterRegular, choiceLabel.c_str(), { choiceButton.x + 15, choiceButton.y + 10 }, 24, 2, WHITE);
 		
 		// draws place bet button for choices 1-4 - Zan
 		if (choice != 5)
 		{
 			string label = standardBetPlaced ? ("Bet Placed: $" + to_string(bet)) : "Place Bet";
 			DrawRectangleRec(placeBetButton, BLACK);
-			DrawTextEx(fontCastellarRegular, label.c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
+			DrawTextEx(fontInterRegular, label.c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
 		}
 
 		// draws choice 5 controls and placed bets - Zane
 		if (choice == 5)
 		{
 			DrawRectangleRec(qtyDownButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "-", { qtyDownButton.x + 14, qtyDownButton.y + 8 }, 30, 2, WHITE);
-			DrawTextEx(fontCastellarRegular, ("Qty: " + to_string(betQuantity) + "/3").c_str(), { 855, 348 }, 24, 2, BLACK);
+			DrawTextEx(fontInterRegular, "-", { qtyDownButton.x + 14, qtyDownButton.y + 8 }, 30, 2, WHITE);
+			DrawTextEx(fontInterRegular, ("Qty: " + to_string(betQuantity) + "/3").c_str(), { 855, 348 }, 24, 2, BLACK);
 			DrawRectangleRec(qtyUpButton, BLACK);
-			DrawTextEx(fontCastellarRegular, "+", { qtyUpButton.x + 14, qtyUpButton.y + 8 }, 30, 2, WHITE);
+			DrawTextEx(fontInterRegular, "+", { qtyUpButton.x + 14, qtyUpButton.y + 8 }, 30, 2, WHITE);
 
 			DrawRectangleRec(numDec10Button, BLACK);
-			DrawTextEx(fontCastellarRegular, "-10", { numDec10Button.x + 8, numDec10Button.y + 10 }, 22, 2, WHITE);
+			DrawTextEx(fontInterRegular, "-10", { numDec10Button.x + 8, numDec10Button.y + 10 }, 22, 2, WHITE);
 			DrawRectangleRec(numDec1Button, BLACK);
-			DrawTextEx(fontCastellarRegular, "-", { numDec1Button.x + 14, numDec1Button.y + 8 }, 30, 2, WHITE);
-			DrawTextEx(fontCastellarRegular, ("#" + to_string(specificNumberBet)).c_str(), { 862, 408 }, 26, 2, BLACK);
+			DrawTextEx(fontInterRegular, "-", { numDec1Button.x + 14, numDec1Button.y + 8 }, 30, 2, WHITE);
+			DrawTextEx(fontInterRegular, ("#" + to_string(specificNumberBet)).c_str(), { 862, 408 }, 26, 2, BLACK);
 			DrawRectangleRec(numInc1Button, BLACK);
-			DrawTextEx(fontCastellarRegular, "+", { numInc1Button.x + 14, numInc1Button.y + 8 }, 30, 2, WHITE);
+			DrawTextEx(fontInterRegular, "+", { numInc1Button.x + 14, numInc1Button.y + 8 }, 30, 2, WHITE);
 			DrawRectangleRec(numInc10Button, BLACK);
-			DrawTextEx(fontCastellarRegular, "+10", { numInc10Button.x + 8, numInc10Button.y + 10 }, 22, 2, WHITE);
+			DrawTextEx(fontInterRegular, "+10", { numInc10Button.x + 8, numInc10Button.y + 10 }, 22, 2, WHITE);
 
 			DrawRectangleRec(placeBetButton, BLACK);
-			DrawTextEx(fontCastellarRegular, ("Place Bet (" + to_string(betsPlaced) + "/" + to_string(betQuantity) + ")").c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
+			DrawTextEx(fontInterRegular, ("Place Bet (" + to_string(betsPlaced) + "/" + to_string(betQuantity) + ")").c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
 
 			for (int i = 0; i < betsPlaced; i++)
 			{
 				string betLine = "Bet " + to_string(i + 1) + ": #" + to_string(selectedNumbers[i]) + " ($" + to_string(wagerAmounts[i]) + ")";
-				DrawTextEx(fontCastellarRegular, betLine.c_str(), { 800, 525.0f + (i * 25) }, 20, 2, BLACK);
+				DrawTextEx(fontInterRegular, betLine.c_str(), { 800, 525.0f + (i * 25) }, 20, 2, BLACK);
 			}
 		}
 
 		// draws spin button and result text - Zane
 		DrawRectangleRec(spinButton, BLACK);
-		DrawTextEx(fontCastellarRegular, "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, WHITE);
+		DrawTextEx(fontInterRegular, "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, WHITE);
 		if (spinUp)
 		{
 			DrawRectangleRec(spinButton, DARKGRAY);
 		}
 
-		DrawTextEx(fontCastellarRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
+		DrawTextEx(fontInterRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
 
 		// draws back button - Zane
 		DrawRectangleRec(backButton, BLACK);
-		DrawTextEx(fontCastellarRegular, "Back", { backButton.x + backButton.width + 25, backButton.y + (backButton.height / 3) }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, backButton.y + (backButton.height / 3) }, 30, 2, BLACK);
 		if (backUp)
 		{
 			DrawRectangleRec(backButton, DARKGRAY);
@@ -1819,8 +1819,8 @@ public:
 		setName("Horse Race");
 
 		DrawTexture(background, 0, 0, WHITE);
-		DrawTextEx(fontCastellarRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
-		DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
+		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
 
 		if (!isBetLocked())
 		{
@@ -2040,8 +2040,8 @@ int main()
 	background = LoadTexture("assets/background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
-	fontCastellarRegular = LoadFontEx("assets/Castellar.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
-	SetTextureFilter(fontCastellarRegular.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
+	fontInterRegular = LoadFontEx("assets/InterRegular.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
+	SetTextureFilter(fontInterRegular.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
 
@@ -2067,18 +2067,18 @@ int main()
 		if (game == nullptr)
 		{
 			DrawTexture(background, 0, 0, WHITE);
-			DrawTextEx(fontCastellarRegular, "Casino Game", { 800, 100 }, 50, 2, BLACK);
-			DrawTextEx(fontCastellarRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Casino Game", { 800, 100 }, 50, 2, BLACK);
+			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
 			DrawRectangleRec(blackjackButton, BLACK); // draws the button to play blackjack - Dom
-			DrawTextEx(fontCastellarRegular, "Blackjack", { blackjackButton.x + blackjackButton.width + 25, (blackjackButton.y + (blackjackButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Blackjack", { blackjackButton.x + blackjackButton.width + 25, (blackjackButton.y + (blackjackButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(slotsButton, BLACK); // draws the button to play slots - Dom
-			DrawTextEx(fontCastellarRegular, "Slots", { slotsButton.x + slotsButton.width + 25, (slotsButton.y + (slotsButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Slots", { slotsButton.x + slotsButton.width + 25, (slotsButton.y + (slotsButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(rouletteButton, BLACK); // draws the button to play roulette - Dom
-			DrawTextEx(fontCastellarRegular, "Roulette", { rouletteButton.x + rouletteButton.width + 25, (rouletteButton.y + (rouletteButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Roulette", { rouletteButton.x + rouletteButton.width + 25, (rouletteButton.y + (rouletteButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(horseRaceButton, BLACK); // draws the button to play horse race - Dom
-			DrawTextEx(fontCastellarRegular, "Horse Race", { horseRaceButton.x + horseRaceButton.width + 25, (horseRaceButton.y + (horseRaceButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Horse Race", { horseRaceButton.x + horseRaceButton.width + 25, (horseRaceButton.y + (horseRaceButton.height / 3)) }, 30, 2, BLACK);
 			DrawRectangleRec(exitButton, BLACK); // draws the button to exit game - Dom
-			DrawTextEx(fontCastellarRegular, "Exit", { exitButton.x + exitButton.width + 25, (exitButton.y + (exitButton.height / 3)) }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, "Exit", { exitButton.x + exitButton.width + 25, (exitButton.y + (exitButton.height / 3)) }, 30, 2, BLACK);
 
 			if (bjButtonPressed)
 			{
