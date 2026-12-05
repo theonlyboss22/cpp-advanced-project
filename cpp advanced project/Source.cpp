@@ -119,17 +119,29 @@ public:
 		{
 			betAmount++;
 		}
-		if (betIncrease10ButtonPressed && betAmount < balance)
+		if (betIncrease10ButtonPressed && (betAmount+10) < balance)
 		{
 			betAmount+= 10;
 		}
-		if (betIncrease100ButtonPressed && betAmount < balance)
+		else if (betIncrease10ButtonPressed)
+		{
+			betAmount = balance;
+		}
+		if (betIncrease100ButtonPressed && (betAmount + 100) < balance)
 		{
 			betAmount += 100;
 		}
-		if (betIncrease1000ButtonPressed && betAmount < balance)
+		else if (betIncrease100ButtonPressed)
+		{
+			betAmount = balance;
+		}
+		if (betIncrease1000ButtonPressed && (betAmount + 1000) < balance)
 		{
 			betAmount += 1000;
+		}
+		else if (betIncrease1000ButtonPressed)
+		{
+			betAmount = balance;
 		}
 		if (betIncreaseButtonUp)
 		{
