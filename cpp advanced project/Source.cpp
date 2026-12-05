@@ -19,6 +19,7 @@ const float BASE_HEIGHT = 1080.0f;
 const Vector2 basicButtonScaleXY = { 50, 50 };
 
 map<string, Texture2D> cardTextures;
+map<string, Texture2D> chipTextures;
 RenderTexture2D canvas;
 Texture2D background;
 Vector2 mousePosition;
@@ -67,6 +68,7 @@ public:
 	int getBet()
 	{
 		DrawTexture(background, 0, 0, WHITE);
+		displayBet(1100, 100, betAmount, true);
 		Rectangle betLockButton = { 800, 600, 150, 50 };
 		Rectangle betIncreaseButton = { 800 + ((strlen(to_string(betAmount).c_str()) * 30)), 450, 30, 30 };
 		Rectangle betIncrease10Button = { 850 + ((strlen(to_string(betAmount).c_str()) * 30)), 450, 30, 30 };
@@ -210,6 +212,172 @@ public:
 		}
 
 		return betLocked ? betAmount : 0;
+	}
+
+	void displayBet(double originX, double originY, int betToDisplay, bool displayNumberOfBet)
+	{
+		int currentDisplayedValue = 0;
+		int amountOfChipsToDisplay = 0;
+		int xOffset = 0;
+		int xOffsetIncrement = 125;
+		const int yOffset = 10;
+		int yOffset2 = 0;
+		if ((betToDisplay - currentDisplayedValue) >= 100000)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 100000;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+
+				DrawTexture(chipTextures["chip100000"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 100000;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 25000)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement*5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 25000;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+
+				DrawTexture(chipTextures["chip25000"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 25000;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 5000)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 5000;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip5000"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 5000;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 1000)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 1000;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip1000"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 1000;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 500)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 500;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip500"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 500;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 100)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 100;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip100"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 100;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 25)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 25;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip25"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 25;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 10)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 10;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip10"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 10;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 5)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 5;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip5"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 5;
+		}
+		if ((betToDisplay - currentDisplayedValue) >= 1)
+		{
+			xOffset += xOffsetIncrement;
+			if (xOffset > (xOffsetIncrement * 5))
+			{
+				yOffset2 -= 100;
+				xOffset -= (xOffsetIncrement * 5);
+			}
+			amountOfChipsToDisplay = (betToDisplay - currentDisplayedValue) / 1;
+			for (int i = 0; i < amountOfChipsToDisplay; i++)
+			{
+				DrawTexture(chipTextures["chip1"], originX + xOffset, originY - yOffset2 - (i * yOffset), WHITE);
+			}
+			currentDisplayedValue += amountOfChipsToDisplay * 1;
+		}
+		if (displayNumberOfBet)
+		{
+			DrawTextEx(fontInterRegular, ("Bet: $" + to_string(betToDisplay)).c_str(), { float(originX) + 300, float(originY) + 50 }, 30, 2, BLACK);
+		}
 	}
 
 	void setName(string gameName)
@@ -473,7 +641,8 @@ public:
 		DisplayDealerHand(dealerHand, dealerCount); // refactored the print dealer hand function to display dealer hand using raylib textures instead of console output. - Dom
 		if (!evaluateHand(currentHandValue, currentDealerHandValue, bet, standing).gameIsOver)
 		{
-			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance) + " +/- $" + to_string(bet)).c_str(), { 800, 200 }, 30, 2, BLACK);
+			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+			displayBet(1100, 100, bet, true);
 
 			if (firstPass)
 			{
@@ -2039,6 +2208,7 @@ int main()
 
 	background = LoadTexture("assets/background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
+	chipTextures = { {"chip1", LoadTexture("assets/Chips/chip1.png")}, {"chip5", LoadTexture("assets/Chips/chip5.png")}, {"chip10", LoadTexture("assets/Chips/chip10.png")}, {"chip25", LoadTexture("assets/Chips/chip25.png")} , { "chip100", LoadTexture("assets/Chips/chip100.png") }, { "chip500", LoadTexture("assets/Chips/chip500.png") }, { "chip1000", LoadTexture("assets/Chips/chip1000.png") }, {"chip5000", LoadTexture("assets/Chips/chip5000.png") }, {"chip25000", LoadTexture("assets/Chips/chip25000.png") }, {"chip100000", LoadTexture("assets/Chips/chip100000.png") } };
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
 	fontInterRegular = LoadFontEx("assets/InterRegular.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
