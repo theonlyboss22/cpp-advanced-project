@@ -1727,291 +1727,401 @@ public:
 	}
 };
 
-
-// Horse Class
-class Horse {
-private:
-	string name;
-	double distance;
-	bool finished;
-	int place;
-
-public:
-	Horse(string horseName) {
-		name = horseName;
-		distance = 1.0;
-		finished = false;
-		place = 0;
-	}
-
-	void run() {
-		int randomNumber = rand() % 100;
-
-		if (randomNumber < 50) {
-			distance += 0.59;
-		}
-		else if (randomNumber < 80) {
-			distance += 1.09;
-		}
-		else if (randomNumber < 95) {
-			distance += 2.29;
-		}
-		else {
-			distance += 4.59;
-		}
-	}
-
-	string getName() {
-		return name;
-	}
-
-	double getDistance() {
-		return distance;
-	}
-
-	bool isFinished() {
-		return finished;
-	}
-
-	int getPlace() {
-		return place;
-	}
-
-	void setFinished(bool value) {
-		finished = value;
-	}
-
-	void setPlace(int value) {
-		place = value;
-	}
-};
-
 class HorseRace : public Game
 {
-private:
-	void playRace(int balance, int horseCount, double finishValue)
+	enum class RacePhase
 	{
+		SELECT_AREA,
+		PICK_HORSE,
+		PLACE_BET,
+		RACING,
+		FINISHED
+	};
 
-		while (true)
+	struct RaceHorse
+	{
+		int number = 1;
+		float x = 0.0f;
+		float y = 0.0f;
+		double distance = 0.0;
+		float animTimer = 0.0f;
+		int currentFrame = 0;
+		bool finished = false;
+		int place = 0;
+		Color tint = WHITE;
+	};
+
+	RacePhase phase = RacePhase::SELECT_AREA;
+	int horseCount = 0;
+	double finishDistance = 100.0;
+	int selectedHorseIndex = -1; // 0 to horseCount - 1
+	int finishedCount = 0;
+	int lockedBet = 0;
+	int lastPayout = 0;
+	bool betDeducted = false;
+
+	Texture2D horseSheet = { 0 };
+	bool sheetLoaded = false;
+	int frameCount = 6; // Adjust if Horse-Run.png has a different number of horizontal frames
+	float frameWidth = 0.0f;
+	float frameHeight = 0.0f;
+	float frameDuration = 0.09f;
+
+	std::vector<RaceHorse> racers;
+	std::default_random_engine rng{ std::random_device{}() };
+
+	void loadHorseSheet()
+	{
+		if (sheetLoaded) return;
+		horseSheet = LoadTexture("assets/ErzaAssetHorse/Horse-Run.png");
+		if (horseSheet.id != 0)
 		{
-
-			// Horse Number
-			Horse horse[10] = {
-				Horse("Horse 1"),
-				Horse("Horse 2"),
-				Horse("Horse 3"),
-				Horse("Horse 4"),
-				Horse("Horse 5"),
-				Horse("Horse 6"),
-				Horse("Horse 7"),
-				Horse("Horse 8"),
-				Horse("Horse 9"),
-				Horse("Horse 10")
-			};
-
-			// Select Horse and Bet
-			int selectHorse;
-			double bet;
-			string startChoice;
-
-			while (true) {
-				cout << "==========================" << endl;
-				cout << "       HORSE RACE" << endl;
-				cout << "==========================\n" << endl;
-
-				cout << "Balance: $" << balance << endl;
-				cout << "\nHorse:" << endl;
-				for (int i = 0; i < horseCount; i++) {
-					cout << i + 1 << ". " << horse[i].getName() << endl;
-				}
-
-				cout << "\nChoose your horse: " << endl;
-				cin >> selectHorse;
-
-				if (cin.fail())
-				{
-					cout << "Invalid input. Please enter a number.\n";
-
-					cin.clear();
-					cin.ignore(INT_MAX, '\n');
-
-					continue;
-				}
-
-				if (selectHorse < 1 || selectHorse > horseCount) {
-					cout << "Invalid selection." << endl;
-					continue;
-				}
-
-				bet = getBet();
-
-				cout << "\nYou selected " << horse[selectHorse - 1].getName() << endl;
-				cout << "Bet: $" << bet << endl;
-
-				cout << "\nStart race? (yes/no): " << endl;
-				cin >> startChoice;
-
-				if (startChoice == "yes") {
-					break;
-				}
-				else if (startChoice == "no") {
-					cout << "\nnChoose your horse and bet again." << endl;
-				}
-				else {
-					cout << "Invalid Enter, try again." << endl;
-				}
-			}
-
-			// Take Bet
-			balance -= bet;
-
-			// Race
-			int finishedHorses = 0;
-
-			cout << "==========================" << endl;
-			cout << "      RACE START!" << endl;
-			cout << "==========================\n" << endl;
-
-			while (finishedHorses < horseCount) {
-				for (int i = 0; i < horseCount; i++) {
-					if (!horse[i].isFinished()) {
-						horse[i].run();
-
-						if (horse[i].getDistance() >= finishValue) {
-							finishedHorses++;
-
-							horse[i].setFinished(true);
-							horse[i].setPlace(finishedHorses);
-
-							cout << horse[i].getName() << " finished in plance " << finishedHorses << "!" << endl;
-						}
-					}
-				}
-			}
-
-			// Show Results
-			cout << "==========================" << endl;
-			cout << "       RACE RESULTS" << endl;
-			cout << "==========================\n" << endl;
-
-			for (int place = 1; place <= horseCount; place++) {
-				for (int i = 0; i < horseCount; i++) {
-					if (horse[i].getPlace() == place) {
-						cout << place << ". " << horse[i].getName() << endl;
-					}
-				}
-			}
-
-			// Determine Multiplier
-			double multiplier = 0;
-			int playerPlace = horse[selectHorse - 1].getPlace();
-
-			if (horseCount == 3) {
-				if (playerPlace == 1) {
-					multiplier = 2.0;
-				}
-			}
-			else if (horseCount == 5) {
-				if (playerPlace == 1) {
-					multiplier = 3.0;
-				}
-				else if (playerPlace == 2) {
-					multiplier = 2.0;
-				}
-				else if (playerPlace == 3) {
-					multiplier = 1.5;
-				}
-			}
-			else if (horseCount == 7) {
-				if (playerPlace == 1) {
-					multiplier = 4.0;
-				}
-				else if (playerPlace == 2) {
-					multiplier = 3.0;
-				}
-				else if (playerPlace == 3) {
-					multiplier = 2.0;
-				}
-				else if (playerPlace == 4) {
-					multiplier = 1.5;
-				}
-			}
-			else if (horseCount == 10) {
-				if (playerPlace == 1) {
-					multiplier = 5.0;
-				}
-				else if (playerPlace == 2) {
-					multiplier = 4.0;
-				}
-				else if (playerPlace == 3) {
-					multiplier = 3.0;
-				}
-				else if (playerPlace == 4) {
-					multiplier = 2.0;
-				}
-				else if (playerPlace == 5) {
-					multiplier = 1.5;
-				}
-			}
-
-			//Payout Amount
-			cout << "\nYour horse: " << horse[selectHorse - 1].getName() << endl;
-			cout << "Your horse finished in place " << playerPlace << "." << endl;
-
-			if (multiplier > 0) {
-				int payout = bet * multiplier;
-				balance += payout;
-
-				cout << "Multiplier: x" << multiplier << endl;
-				cout << "You won: $" << payout << endl;
-			}
-			else {
-				cout << "Multiplier: N/A" << endl;
-				cout << "You lost your bet." << endl;
-			}
-
-			cout << "\nCurrent balance: $" << balance << endl;
-
-			//Play Again / Back
-			string nextChoice;
-			while (true) {
-				cout << "\nType 'again' to play this area again" << endl;
-				cout << "Type 'back' to choose another area" << endl;
-
-				cout << "\nChoice: " << endl;
-				cin >> nextChoice;
-
-				if (nextChoice == "again") {
-					break;
-				}
-				else if (nextChoice == "back") {
-					return;
-				}
-				else {
-					cout << "Invalid choice." << endl;
-				}
-			}
-
+			frameHeight = static_cast<float>(horseSheet.height);
+			frameWidth = (frameCount > 0) ? (static_cast<float>(horseSheet.width) / static_cast<float>(frameCount)) : frameHeight;
+			sheetLoaded = true;
 		}
 	}
+
+	void initRacers(int count, double targetDist)
+	{
+		horseCount = count;
+		finishDistance = targetDist;
+		selectedHorseIndex = -1;
+		finishedCount = 0;
+		lockedBet = 0;
+		lastPayout = 0;
+		betDeducted = false;
+
+		racers.clear();
+		racers.resize(count);
+
+		float trackTop = 240.0f;
+		float trackHeight = 640.0f;
+		float laneHeight = trackHeight / static_cast<float>(count);
+		float spriteHeight = (frameHeight > 0.0f) ? frameHeight : 64.0f;
+
+		Color laneTints[10] = {
+			WHITE, SKYBLUE, GOLD, MAGENTA, LIME,
+			VIOLET, ORANGE, PINK, BEIGE, MAROON
+		};
+
+		for (int i = 0; i < count; i++)
+		{
+			racers[i].number = i + 1;
+			racers[i].x = 220.0f;
+			racers[i].y = trackTop + (laneHeight * i) + ((laneHeight - spriteHeight) * 0.5f);
+			racers[i].distance = 0.0;
+			racers[i].animTimer = static_cast<float>(i) * 0.03f;
+			racers[i].currentFrame = i % std::max(1, frameCount);
+			racers[i].finished = false;
+			racers[i].place = 0;
+			racers[i].tint = laneTints[i % 10];
+		}
+	}
+
+	double getMultiplier(int count, int place) const
+	{
+		if (count == 3)
+		{
+			if (place == 1) return 2.0;
+		}
+		else if (count == 5)
+		{
+			if (place == 1) return 3.0;
+			if (place == 2) return 2.0;
+			if (place == 3) return 1.5;
+		}
+		else if (count == 7)
+		{
+			if (place == 1) return 4.0;
+			if (place == 2) return 3.0;
+			if (place == 3) return 2.0;
+			if (place == 4) return 1.5;
+		}
+		else if (count == 10)
+		{
+			if (place == 1) return 5.0;
+			if (place == 2) return 4.0;
+			if (place == 3) return 3.0;
+			if (place == 4) return 2.0;
+			if (place == 5) return 1.5;
+		}
+		return 0.0;
+	}
+
+	void resetAll()
+	{
+		resetBetLock();
+		phase = RacePhase::SELECT_AREA;
+		horseCount = 0;
+		finishDistance = 100.0;
+		selectedHorseIndex = -1;
+		finishedCount = 0;
+		lockedBet = 0;
+		lastPayout = 0;
+		betDeducted = false;
+		racers.clear();
+	}
+
 public:
+	~HorseRace()
+	{
+		if (sheetLoaded && horseSheet.id != 0)
+		{
+			UnloadTexture(horseSheet);
+			horseSheet = { 0 };
+			sheetLoaded = false;
+		}
+	}
+
 	void play() override
 	{
 		setName("Horse Race");
+		loadHorseSheet();
+
+		float dt = GetFrameTime();
+		Rectangle backButton = { 100, 980, basicButtonScaleXY.x, basicButtonScaleXY.y };
+		bool backPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+		bool backUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
+
+		// Insures bets happens AFTER area and horse are chosen
+		if (phase == RacePhase::PLACE_BET)
+		{
+			int entered = getBet();
+			if (entered == -1)
+			{
+				resetAll();
+				setReturnToMenu(true);
+				return;
+			}
+			if (isBetLocked() && entered > 0)
+			{
+				bet = entered;
+				lockedBet = entered;
+				if (!betDeducted)
+				{
+					balance -= lockedBet;
+					betDeducted = true;
+				}
+				phase = RacePhase::RACING;
+				return;
+			}
+			return;
+		}
 
 		DrawTexture(background, 0, 0, WHITE);
-		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK);
-		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
+		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 80 }, 50, 2, BLACK);
+		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 145 }, 30, 2, BLACK);
 
-		if (!isBetLocked())
+		// Prompts user to select racing area (3, 5, 7, or 10 horses)
+		if (phase == RacePhase::SELECT_AREA)
 		{
-			bet = getBet();
-			if (bet == -1 || bet == 0)
+			DrawTextEx(fontInterRegular, "Select a Racing Area:", { 250, 240 }, 36, 2, BLACK);
+
+			Rectangle areaButtons[4] = {
+				{ 250, 320, 520, 60 },
+				{ 250, 405, 520, 60 },
+				{ 250, 490, 520, 60 },
+				{ 250, 575, 520, 60 }
+			};
+			const char* areaLabels[4] = {
+				"1. Small Area (3 Horses)",
+				"2. Medium Area (5 Horses)",
+				"3. Large Area (7 Horses)",
+				"4. Extra Large Area (10 Horses)"
+			};
+			int counts[4] = { 3, 5, 7, 10 };
+			double dists[4] = { 100.0, 200.0, 350.0, 500.0 };
+
+			for (int i = 0; i < 4; i++)
 			{
-				return;
+				bool hover = CheckCollisionPointRec(mousePosition, scale_transform_rect(areaButtons[i]));
+				DrawRectangleRec(areaButtons[i], hover ? DARKGRAY : BLACK);
+				DrawTextEx(fontInterRegular, areaLabels[i], { areaButtons[i].x + 20, areaButtons[i].y + 15 }, 28, 2, WHITE);
+
+				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+				{
+					initRacers(counts[i], dists[i]);
+					phase = RacePhase::PICK_HORSE;
+					break;
+				}
+			}
+		}
+		// Displays the exact # of horses in the area and pick one to be betted on
+		else if (phase == RacePhase::PICK_HORSE)
+		{
+			DrawTextEx(fontInterRegular,
+				("Area Horses (" + to_string(horseCount) + ") - Pick a horse to bet on:").c_str(),
+				{ 220, 220 }, 34, 2, BLACK);
+
+			for (int i = 0; i < horseCount; i++)
+			{
+				Rectangle pickBtn = { 250.0f, 285.0f + (i * 62.0f), 420.0f, 52.0f };
+				bool hover = CheckCollisionPointRec(mousePosition, scale_transform_rect(pickBtn));
+
+				DrawRectangleRec(pickBtn, hover ? DARKGRAY : BLACK);
+				DrawTextEx(fontInterRegular,
+					("Horse #" + to_string(racers[i].number)).c_str(),
+					{ pickBtn.x + 20.0f, pickBtn.y + 12.0f }, 28, 2, WHITE);
+
+				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+				{
+					selectedHorseIndex = i;
+					resetBetLock();
+					phase = RacePhase::PLACE_BET;
+					break;
+				}
+			}
+		}
+		// Makes horses run across the screen using RNG pacing
+		else if (phase == RacePhase::RACING)
+		{
+			float trackStartX = 220.0f;
+			float trackEndX = 1580.0f;
+			float trackSpan = trackEndX - trackStartX;
+
+			DrawTextEx(fontInterRegular,
+				("Backing Horse #" + to_string(selectedHorseIndex + 1) + " | Bet: $" + to_string(lockedBet)).c_str(),
+				{ 220, 190 }, 28, 2, BLACK);
+
+			// Finish line
+			DrawLineEx({ trackEndX, 230.0f }, { trackEndX, 900.0f }, 5.0f, RED);
+			DrawTextEx(fontInterRegular, "FINISH", { trackEndX - 45.0f, 195.0f }, 24, 2, RED);
+
+			std::uniform_int_distribution<int> chanceDist(0, 99);
+
+			for (int i = 0; i < horseCount; i++)
+			{
+				RaceHorse& h = racers[i];
+
+				if (!h.finished)
+				{
+					// RNG step rate scaled by dt so movement stays smooth across diff fps's
+					int roll = chanceDist(rng);
+					double stepRate = 0.0;
+					if (roll < 50)      stepRate = 18.0;
+					else if (roll < 80) stepRate = 32.0;
+					else if (roll < 95) stepRate = 55.0;
+					else                stepRate = 95.0;
+
+					h.distance += stepRate * static_cast<double>(dt);
+
+					// Advances running animation frames
+					h.animTimer += dt;
+					if (h.animTimer >= frameDuration)
+					{
+						h.animTimer -= frameDuration;
+						h.currentFrame = (h.currentFrame + 1) % std::max(1, frameCount);
+					}
+
+					if (h.distance >= finishDistance)
+					{
+						h.distance = finishDistance;
+						h.finished = true;
+						finishedCount++;
+						h.place = finishedCount;
+					}
+				}
+
+				float progress = static_cast<float>(std::min(1.0, h.distance / finishDistance));
+				h.x = trackStartX + (progress * trackSpan);
+
+				DrawTextEx(fontInterRegular,
+					("#" + to_string(h.number)).c_str(),
+					{ 140.0f, h.y + 12.0f }, 24, 1,
+					(i == selectedHorseIndex) ? BLUE : BLACK);
+
+				if (sheetLoaded && frameWidth > 0.0f && frameHeight > 0.0f)
+				{
+					Rectangle src = {
+						h.currentFrame * frameWidth,
+						0.0f,
+						frameWidth,
+						frameHeight
+					};
+					DrawTextureRec(horseSheet, src, { h.x, h.y }, h.tint);
+				}
+				else
+				{
+					DrawCircleV({ h.x + 24.0f, h.y + 24.0f }, 20.0f, h.tint);
+				}
+			}
+
+			if (finishedCount >= horseCount)
+			{
+				int playerPlace = racers[selectedHorseIndex].place;
+				double mult = getMultiplier(horseCount, playerPlace);
+				if (mult > 0.0)
+				{
+					lastPayout = static_cast<int>(lockedBet * mult);
+					balance += lastPayout;
+				}
+				else
+				{
+					lastPayout = 0;
+				}
+				phase = RacePhase::FINISHED;
+			}
+		}
+		// Show the placements of horses, payout, and replay or back controls
+		else if (phase == RacePhase::FINISHED)
+		{
+			int playerPlace = racers[selectedHorseIndex].place;
+			DrawTextEx(fontInterRegular,
+				("Your Horse #" + to_string(selectedHorseIndex + 1) + " finished #" + to_string(playerPlace) + "!").c_str(),
+				{ 250, 240 }, 34, 2, BLACK);
+
+			if (lastPayout > 0)
+			{
+				DrawTextEx(fontInterRegular,
+					("You Won $" + to_string(lastPayout) + "!").c_str(),
+					{ 250, 290 }, 34, 2, RAYWHITE);
+			}
+			else
+			{
+				DrawTextEx(fontInterRegular,
+					("You Lost $" + to_string(lockedBet) + ".").c_str(),
+					{ 250, 290 }, 34, 2, RED);
+			}
+
+			for (int p = 1; p <= horseCount; p++)
+			{
+				for (int i = 0; i < horseCount; i++)
+				{
+					if (racers[i].place == p)
+					{
+						DrawTextEx(fontInterRegular,
+							(to_string(p) + ". Horse #" + to_string(racers[i].number)).c_str(),
+							{ 250.0f, 350.0f + ((p - 1) * 34.0f) }, 26, 2, BLACK);
+					}
+				}
+			}
+
+			Rectangle againBtn = { 800, 500, 320, 55 };
+			bool againHover = CheckCollisionPointRec(mousePosition, scale_transform_rect(againBtn));
+			DrawRectangleRec(againBtn, againHover ? DARKGRAY : BLACK);
+			DrawTextEx(fontInterRegular, "Race Again", { againBtn.x + 25, againBtn.y + 12 }, 28, 2, WHITE);
+
+			if (againHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+			{
+				resetAll();
 			}
 		}
 
+		// Back button
+		DrawRectangleRec(backButton, BLACK);
+		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
+		if (backUp)
+		{
+			DrawRectangleRec(backButton, DARKGRAY);
+		}
+		if (backPressed)
+		{
+			resetAll();
+			setReturnToMenu(true);
+		}
+	}
+};
 		/*while (true)
 		{
 			if (balance <= 0) {
@@ -2072,8 +2182,6 @@ public:
 			}
 
 		}*/
-	}
-};
 
 int main()
 {
