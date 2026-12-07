@@ -1293,14 +1293,136 @@ private:
 	int betsPlaced = 0; // total number bets locked in 
 	bool standardBetPlaced = false; // tracks if choice 1-4 bet is placed - Zane
 	bool placingBet = false; // true while getBet() is active - Zane
+	bool spinning = false; // true while wheel spin animation is playing - Zane
 	bool spun = false; // tracks if the wheel has spun 
 	string resultText = ""; // displays winning pocket and outcome 
+
+	// Sprite sheet settings: 1 row of 24 frames, cropped slightly to prevent neighboring wheel bleed
+	Texture2D spinSheet = { 0 };
+	bool spinTextureLoaded = false;
+	int sheetColumns = 30;
+	int sheetRows = 1;
+	int totalSpinFrames = 30;
+	int currentSpinFrame = 0;
+	float frameWidth = 0.0f;
+	float frameHeight = 0.0f;
+	float animTimer = 0.0f;
+	float frameDuration = 1.0f / 30.0f; // 1 frame every 1/30th of a second
+	float spinTimeRemaining = 0.0f;
+	float totalSpinDuration = 2.2f;
+
+	void loadSpinTexture()
+	{
+		if (spinTextureLoaded) return;
+		spinSheet = LoadTexture("assets/roulette-spin-Sheet.png");
+		if (spinSheet.id != 0)
+		{
+			int cols = std::max(1, sheetColumns);
+			int rows = std::max(1, sheetRows);
+			frameWidth = static_cast<float>(spinSheet.width) / static_cast<float>(cols);
+			frameHeight = static_cast<float>(spinSheet.height) / static_cast<float>(rows);
+			spinTextureLoaded = true;
+		}
+	}
+
+	void resolveSpin()
+	{
+		default_random_engine generator(random_device{}()); // random generator for wheel - Zane
+		uniform_int_distribution<int> wheelDistribution(0, 36); // wheel pockets 0-36 - Zane
+		int winningPocket = wheelDistribution(generator); // picks winning pocket - Zane
+
+		PocketGroup blackGroup = { "Black", {2, 4, 6, 8, 10, 11, 13, 15, 17, 20, 22, 24, 26, 28, 29, 31, 33, 35} };
+		PocketGroup redGroup = { "Red", {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36} };
+		PocketGroup greenGroup = { "Green", {0} };
+
+		vector<PocketGroup> allPocketGroups = { blackGroup, redGroup, greenGroup }; // Groups all pocket groups into a vector for easier access - Zane
+		vector<int> targetNumbers = { winningPocket }; // holds the winning pocket number for comparison - Zane
+
+		string winningColor = "";
+		for (int target : targetNumbers)
+		{
+			for (const auto& group : allPocketGroups) // searches through each pocket group to find the winning color - Zane
+			{
+				if (find(group.pocketNumbers.begin(), group.pocketNumbers.end(), target) != group.pocketNumbers.end())
+				{
+					winningColor = group.colorName;
+				}
+			}
+		}
+
+		bool isEven = false;
+		if (winningPocket == 0) // checks if the winning pocket is 0 - Zane
+		{
+			// Zero is neither even nor odd
+		}
+		else if (winningPocket % 2 == 0) // check for even logic - Zane
+		{
+			isEven = true;
+		}
+		else // check for odd logic - Zane
+		{
+			isEven = false;
+		}
+
+		bool won = false;
+		int totalPayout = 0;
+
+		// evaluates win and payout for choice 1-4 or choice 5 - Zane
+		if (choice == 1 && winningColor == "Red")
+		{
+			won = true;
+		}
+		else if (choice == 2 && winningColor == "Black")
+		{
+			won = true;
+		}
+		else if (choice == 3 && winningPocket != 0 && isEven)
+		{
+			won = true;
+		}
+		else if (choice == 4 && winningPocket != 0 && !isEven)
+		{
+			won = true;
+		}
+		else if (choice == 5)
+		{
+			for (int i = 0; i < betsPlaced; i++)
+			{
+				if (winningPocket == selectedNumbers[i])
+				{
+					won = true;
+					int payout = wagerAmounts[i] * 36; // 35:1 profit plus original wager - Zane
+					balance += payout;
+					totalPayout += payout;
+				}
+			}
+		}
+
+		if (won)
+		{
+			if (choice != 5)
+			{
+				int winnings = bet * 2; // 2x payout for outside/even/odd bets - Zane
+				balance += winnings;
+				totalPayout = winnings;
+			}
+			resultText = "Pocket " + to_string(winningPocket) + " (" + winningColor + ") - Won $" + to_string(totalPayout);
+		}
+		else
+		{
+			resultText = "Pocket " + to_string(winningPocket) + " (" + winningColor + ") - You lost your bet.";
+		}
+	}
 
 public:
 
 	void play() override
 	{
 		setName("Roulette");
+
+		loadSpinTexture();
+
+		float dt = GetFrameTime();
 
 		// defines buttons for bet type, quantity, number, place bet, spin, and back - Zane
 		Rectangle choiceButton = { 800, 280, 520, 45 };
@@ -1379,12 +1501,12 @@ public:
 		DrawTextEx(fontInterRegular, getName().c_str(), { 800, 100 }, 50, 2, BLACK); // draws title - Zane
 		DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK); // draws balance - Zane
 
-		if (choicePressed && !spun && !placingBet && !standardBetPlaced && betsPlaced == 0)
+		if (choicePressed && !spinning && !spun && !placingBet && !standardBetPlaced && betsPlaced == 0)
 		{
 			choice = (choice % 5) + 1; // cycles bet choice 1 to 5 - Zane
 		}
 
-		if (choice != 5 && !spun && !placingBet && !standardBetPlaced)
+		if (choice != 5 && !spinning && !spun && !placingBet && !standardBetPlaced)
 		{
 			if (placeBetPressed && balance > 0)
 			{
@@ -1394,7 +1516,7 @@ public:
 			}
 		}
 
-		if (choice == 5 && !spun && !placingBet)
+		if (choice == 5 && !spinning && !spun && !placingBet)
 		{
 			if (qtyDownPressed && betQuantity > 1 && betsPlaced < betQuantity - 1)
 			{
@@ -1432,94 +1554,59 @@ public:
 
 		bool readyToSpin = (choice >= 1 && choice <= 4 && isBetLocked()) || (choice == 5 && betsPlaced == betQuantity && betsPlaced > 0);
 
-		if (spinPressed && !spun && readyToSpin)
+		if (spinPressed && !spinning && !spun && readyToSpin)
 		{
-			default_random_engine generator(random_device{}()); // random generator for wheel - Zane
-			uniform_int_distribution<int> wheelDistribution(0, 36); // wheel pockets 0-36 - Zane
-			int winningPocket = wheelDistribution(generator); // picks winning pocket - Zane
+			spinning = true;
+			spinTimeRemaining = totalSpinDuration;
+			currentSpinFrame = 0;
+			animTimer = 0.0f;
+			resultText = "";
+		}
 
-			PocketGroup blackGroup = { "Black", {2, 4, 6, 8, 10, 11, 13, 15, 17, 20, 22, 24, 26, 28, 29, 31, 33, 35} };
-			PocketGroup redGroup = { "Red", {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36} };
-			PocketGroup greenGroup = { "Green", {0} };
-
-			vector<PocketGroup> allPocketGroups = { blackGroup, redGroup, greenGroup }; // Groups all pocket groups into a vector for easier access - Zane
-			vector<int> targetNumbers = { winningPocket }; // holds the winning pocket number for comparison - Zane
-
-			string winningColor = "";
-			for (int target : targetNumbers)
+		// Update wheel spin animation before revealing win/lose text
+		if (spinning)
+		{
+			int maxFrames = std::max(1, std::min(totalSpinFrames, std::max(1, sheetColumns) * std::max(1, sheetRows)));
+			spinTimeRemaining -= dt;
+			animTimer += dt;
+			if (animTimer >= frameDuration)
 			{
-				for (const auto& group : allPocketGroups) // searches through each pocket group to find the winning color - Zane
-				{
-					if (find(group.pocketNumbers.begin(), group.pocketNumbers.end(), target) != group.pocketNumbers.end())
-					{
-						winningColor = group.colorName;
-					}
-				}
+				animTimer -= frameDuration;
+				currentSpinFrame = (currentSpinFrame + 1) % maxFrames;
 			}
 
-			bool isEven = false;
-			if (winningPocket == 0) // checks if the winning pocket is 0 - Zane
+			if (spinTimeRemaining <= 0.0f)
 			{
-				// Zero is neither even nor odd
+				spinning = false;
+				spun = true;
+				resolveSpin(); // Calculates winning pocket and sets resultText ONLY after animation finishes
 			}
-			else if (winningPocket % 2 == 0) // check for even logic - Zane
-			{
-				isEven = true;
-			}
-			else // check for odd logic - Zane
-			{
-				isEven = false;
-			}
+		}
 
-			bool won = false;
-			int totalPayout = 0;
+		// Draw roulette-spin-Sheet.png
+		if (spinTextureLoaded && frameWidth > 0.0f && frameHeight > 0.0f)
+		{
+			int cols = std::max(1, sheetColumns);
+			int frameToDraw = spinning ? currentSpinFrame : 0;
+			int col = frameToDraw % cols;
+			int row = frameToDraw / cols;
 
-			// evaluates win and payout for choice 1-4 or choice 5 - Zane
-			if (choice == 1 && winningColor == "Red")
-			{
-				won = true;
-			}
-			else if (choice == 2 && winningColor == "Black")
-			{
-				won = true;
-			}
-			else if (choice == 3 && winningPocket != 0 && isEven)
-			{
-				won = true;
-			}
-			else if (choice == 4 && winningPocket != 0 && !isEven)
-			{
-				won = true;
-			}
-			else if (choice == 5)
-			{
-				for (int i = 0; i < betsPlaced; i++)
-				{
-					if (winningPocket == selectedNumbers[i])
-					{
-						won = true;
-						int payout = wagerAmounts[i] * 36; // 35:1 profit plus original wager - Zane
-						balance += payout;
-						totalPayout += payout;
-					}
-				}
-			}
+			Rectangle src = {
+				col * frameWidth,
+				row * frameHeight,
+				frameWidth,
+				frameHeight
+			};
 
-			if (won)
-			{
-				if (choice != 5)
-				{
-					int winnings = bet * 2; // 2x payout for outside/even/odd bets - Zane
-					balance += winnings;
-					totalPayout = winnings;
-				}
-				resultText = "Pocket " + to_string(winningPocket) + " (" + winningColor + ") - Won $" + to_string(totalPayout);
-			}
-			else
-			{
-				resultText = "Pocket " + to_string(winningPocket) + " (" + winningColor + ") - You lost your bet.";
-			}
-			spun = true;
+			float wheelScale = 1.0f;
+			Rectangle dest = {
+				220.0f,
+				260.0f,
+				frameWidth * wheelScale,
+				frameHeight * wheelScale
+			};
+
+			DrawTexturePro(spinSheet, src, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
 		}
 
 		// builds choice label text - Zane
@@ -1573,10 +1660,16 @@ public:
 
 		// draws spin button and result text - Zane
 		DrawRectangleRec(spinButton, BLACK);
-		DrawTextEx(fontInterRegular, "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, WHITE);
-		if (spinUp)
+		DrawTextEx(fontInterRegular, spinning ? "Spinning..." : "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, WHITE);
+		if (spinUp & !spinning)
 		{
 			DrawRectangleRec(spinButton, DARKGRAY);
+		}
+
+		// Only display win/lose result text once spinning finishes
+		if (spun && !spinning)
+		{
+			DrawTextEx(fontInterRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
 		}
 
 		DrawTextEx(fontInterRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
@@ -2331,6 +2424,7 @@ int main()
 	chipTextures = { {"chip1", LoadTexture("assets/Chips/chip1.png")}, {"chip5", LoadTexture("assets/Chips/chip5.png")}, {"chip10", LoadTexture("assets/Chips/chip10.png")}, {"chip25", LoadTexture("assets/Chips/chip25.png")} , { "chip100", LoadTexture("assets/Chips/chip100.png") }, { "chip500", LoadTexture("assets/Chips/chip500.png") }, { "chip1000", LoadTexture("assets/Chips/chip1000.png") }, {"chip5000", LoadTexture("assets/Chips/chip5000.png") }, {"chip25000", LoadTexture("assets/Chips/chip25000.png") }, {"chip100000", LoadTexture("assets/Chips/chip100000.png") } };
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
 	fontInterRegular = LoadFontEx("assets/InterRegular.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
+	SetTextureFilter(fontInterRegular.texture, TEXTURE_FILTER_ANISOTROPIC_16X); // smooths scaled font glyphs - Zane
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
 
