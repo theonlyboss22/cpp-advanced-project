@@ -46,6 +46,44 @@ struct Account // Account Information
 	int balance = 0;
 };
 
+struct CasinoAudio
+{
+	Sound cardPlace = { 0 };
+	Sound buttonPress = { 0 };
+	Sound raceTrumpets = { 0 };
+	Sound horseGalloping = { 0 };
+	Sound jackpotWin = { 0 };
+	Sound caseOpenSpin = { 0 };
+	bool loaded = false;
+
+	void loadAll()
+	{
+		if (loaded) return;
+		cardPlace = LoadSound("assets/Audio/card-place-2.mp3");
+		buttonPress = LoadSound("assets/Audio/half-life-button-2.mp3");
+		raceTrumpets = LoadSound("assets/Audio/1-horse-race-trumpets.mp3");
+		horseGalloping = LoadSound("assets/Audio/horse-galloping-sound.mp3");
+		jackpotWin = LoadSound("assets/Audio/win31.mp3");
+		caseOpenSpin = LoadSound("assets/Audio/csgo-case-open.mp3");
+		loaded = true;
+
+	}
+
+	void unloadAll()
+	{
+		if (!loaded) return;
+		UnloadSound(cardPlace);
+		UnloadSound(buttonPress);
+		UnloadSound(raceTrumpets);
+		UnloadSound(horseGalloping);
+		UnloadSound(jackpotWin);
+		UnloadSound(caseOpenSpin);
+		loaded = false;
+	}
+};
+
+CasinoAudio casinoAudio;
+
 int balance = 0;
 bool playing = true;
 bool returnToMenu = false;
@@ -117,30 +155,37 @@ public:
 
 		if (betIncreaseButtonPressed && betAmount < balance)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount++;
 		}
 		if (betIncrease10ButtonPressed && (betAmount+10) < balance)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount+= 10;
 		}
 		else if (betIncrease10ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = balance;
 		}
 		if (betIncrease100ButtonPressed && (betAmount + 100) < balance)
 		{
+			PlaySound(casinoAudio.buttonPress);	
 			betAmount += 100;
 		}
 		else if (betIncrease100ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = balance;
 		}
 		if (betIncrease1000ButtonPressed && (betAmount + 1000) < balance)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount += 1000;
 		}
 		else if (betIncrease1000ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = balance;
 		}
 		if (betIncreaseButtonUp)
@@ -161,6 +206,7 @@ public:
 		}
 		if (betLockButtonPressed && betAmount > 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betLocked = true;
 		}
 		if (betLockButtonUp)
@@ -169,30 +215,37 @@ public:
 		}
 		if (betDecreaseButtonPressed && betAmount > 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount--;
 		}
 		if (betDecrease10ButtonPressed && (betAmount-10) >= 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount-= 10;
 		}
 		else if (betDecrease10ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = 0;
 		}
 		if (betDecrease100ButtonPressed && (betAmount-100) >= 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount -= 100;
 		}
 		else if (betDecrease100ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = 0;
 		}
 		if (betDecrease1000ButtonPressed && (betAmount-1000) >= 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount -= 1000;
 		}
 		else if (betDecrease1000ButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			betAmount = 0;
 		}
 		if (betDecreaseButtonUp)
@@ -213,6 +266,7 @@ public:
 		}
 		if (backButtonPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			returnToMenu = true;
 			DrawTexture(background, 0, 0, WHITE);
 
@@ -472,6 +526,7 @@ private:
 		count++;
 
 		cards[drawnIndex].frequency--; // Removes card from deck
+		PlaySound(casinoAudio.cardPlace);
 		return true;
 	}
 
@@ -682,6 +737,7 @@ public:
 
 			if (forfeitButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				if (isBetLocked() && bet >= 0)
 				{
 					balance -= bet;
@@ -697,6 +753,7 @@ public:
 
 			if (hitButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				if (isBetLocked() && bet >= 0)
 				{
 					bool stand;
@@ -711,6 +768,7 @@ public:
 			}
 			if (standButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				if (isBetLocked() && bet >= 0)
 				{
 					bool stand;
@@ -724,6 +782,7 @@ public:
 			}
 			if (doubleDownButtonPressed && hits<1)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				// picks last card manually then stands - Dom
 				bet *= 2;
 				pickCard(hand, count);
@@ -789,104 +848,32 @@ private:
 	void initTextures()
 	{
 		if (texturesLoaded) return;
+		{
+
+		symbolTextures.at(0) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Cherries.png");
+		symbolTextures.at(1) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Lemon.png");
+		symbolTextures.at(2) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Orange.png");
+		symbolTextures.at(3) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Plum.png");
+		symbolTextures.at(4) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Watermelon.png");
+		symbolTextures.at(5) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Grapes.png");
+		symbolTextures.at(6) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Lucky_Charms/Horseshoe.png");
+		symbolTextures.at(7) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/LuckySeven.png");
+		symbolTextures.at(8) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Slot_Symbols/Bell.png");
+		symbolTextures.at(9) = LoadTexture("assets/PixelJackpotItems/Scaled_x4/Lucky_Charms/Diamond.png");
 
 		for (int i = 0; i < SYMBOL_COUNT; i++)
 		{
-			Image img = GenImageColor(140, 140, BLANK);
-
-			switch (i)
-			{
-			case 0: // Cherry (0)
-				ImageDrawCircle(&img, 50, 92, 23, RED);
-				ImageDrawCircle(&img, 92, 85, 23, MAROON);
-				ImageDrawLineEx(&img, { 50, 69 }, { 75, 26 }, 6, DARKGREEN);
-				ImageDrawLineEx(&img, { 92, 62 }, { 75, 26 }, 6, DARKGREEN);
-				ImageDrawCircle(&img, 82, 29, 9, GREEN);
-				break;
-
-			case 1: // Lemon (1)
-				ImageDrawCircle(&img, 70, 72, 40, YELLOW);
-				ImageDrawCircle(&img, 32, 72, 12, GOLD);
-				ImageDrawCircle(&img, 108, 72, 12, GOLD);
-				ImageDrawCircle(&img, 75, 28, 10, DARKGREEN);
-				break;
-
-			case 2: // Orange (2)
-				ImageDrawCircle(&img, 70, 74, 42, ORANGE);
-				ImageDrawCircle(&img, 56, 60, 8, GOLD);
-				ImageDrawRectangle(&img, 67, 24, 6, 12, DARKBROWN);
-				ImageDrawCircle(&img, 78, 28, 9, GREEN);
-				break;
-
-			case 3: // Plum (3)
-				ImageDrawCircle(&img, 70, 74, 40, PURPLE);
-				ImageDrawCircle(&img, 56, 60, 8, VIOLET);
-				ImageDrawLineEx(&img, { 70, 34 }, { 76, 20 }, 5, DARKBROWN);
-				break;
-
-			case 4: // Watermelon (4)
-				ImageDrawCircle(&img, 70, 70, 46, DARKGREEN);
-				ImageDrawCircle(&img, 70, 70, 38, GREEN);
-				ImageDrawCircle(&img, 70, 70, 32, RED);
-				ImageDrawCircle(&img, 56, 60, 4, BLACK);
-				ImageDrawCircle(&img, 84, 60, 4, BLACK);
-				ImageDrawCircle(&img, 70, 80, 4, BLACK);
-				break;
-
-			case 5: // Grapes (5)
-				ImageDrawCircle(&img, 56, 56, 15, DARKPURPLE);
-				ImageDrawCircle(&img, 84, 56, 15, PURPLE);
-				ImageDrawCircle(&img, 70, 56, 15, VIOLET);
-				ImageDrawCircle(&img, 62, 78, 15, PURPLE);
-				ImageDrawCircle(&img, 78, 78, 15, DARKPURPLE);
-				ImageDrawCircle(&img, 70, 98, 15, VIOLET);
-				ImageDrawLineEx(&img, { 70, 42 }, { 70, 22 }, 5, DARKGREEN);
-				break;
-
-			case 6: // Horseshoe (6)
-				ImageDrawCircle(&img, 70, 72, 42, LIGHTGRAY);
-				ImageDrawCircle(&img, 70, 72, 24, RAYWHITE);
-				ImageDrawRectangle(&img, 26, 26, 88, 34, RAYWHITE);
-				ImageDrawRectangle(&img, 28, 42, 18, 32, GRAY);
-				ImageDrawRectangle(&img, 94, 42, 18, 32, GRAY);
-				break;
-
-			case 7: // Lucky 7
-				ImageDrawRectangle(&img, 30, 24, 80, 22, GOLD);
-				ImageDrawLineEx(&img, { 102, 34 }, { 52, 116 }, 22, GOLD);
-				ImageDrawRectangle(&img, 34, 28, 72, 14, RED);
-				ImageDrawLineEx(&img, { 98, 36 }, { 54, 112 }, 14, RED);
-				break;
-
-			case 8: // Bell (8)
-				ImageDrawCircle(&img, 70, 26, 10, ORANGE);
-				ImageDrawTriangle(&img, { 70, 26 }, { 26, 105 }, { 114, 105 }, GOLD);
-				ImageDrawRectangle(&img, 22, 98, 96, 14, ORANGE);
-				ImageDrawCircle(&img, 70, 114, 13, DARKBROWN);
-				break;
-
-			case 9: // Diamond (9)
-				ImageDrawTriangle(&img, { 42, 26 }, { 20, 58 }, { 70, 58 }, SKYBLUE);
-				ImageDrawTriangle(&img, { 98, 26 }, { 70, 58 }, { 120, 58 }, BLUE);
-				ImageDrawRectangle(&img, 42, 26, 56, 32, SKYBLUE);
-				ImageDrawTriangle(&img, { 20, 58 }, { 70, 120 }, { 120, 58 }, BLUE);
-				ImageDrawTriangle(&img, { 45, 58 }, { 70, 120 }, { 95, 58 }, SKYBLUE);
-				break;
-			}
-
-			// Draw value badge (0-9) in top-left corner of each symbol so Straight Runs & Sum=21 are easy to spot
-			ImageDrawCircle(&img, 22, 22, 16, BLACK);
-			ImageDrawText(&img, TextFormat("%d", i), 16, 12, 20, (i == 7 || i == 9 || i == 0) ? GOLD : WHITE);
-
-			symbolTextures.at(i) = LoadTextureFromImage(img);
-			UnloadImage(img);
+			SetTextureFilter(symbolTextures.at(i), TEXTURE_FILTER_POINT);
 		}
 
 		texturesLoaded = true;
+
+		}
 	}
 
 	void resetSlotMachine()
 	{
+		StopSound(casinoAudio.caseOpenSpin);
 		state = READY_TO_SPIN;
 		leverAngle = 0.0f;
 		winFlashTimer = 0.0f;
@@ -913,6 +900,9 @@ private:
 			isFreeRespin = false;
 			resultText = "";
 			bonusSubText = "";
+
+			StopSound(casinoAudio.caseOpenSpin);
+			PlaySound(casinoAudio.caseOpenSpin);
 
 			for (int i = 0; i < 3; i++)
 			{
@@ -945,21 +935,26 @@ private:
 			return; // Stay in SPINNING state while reel 3 respins
 		}
 
+		StopSound(casinoAudio.caseOpenSpin);
+
 		int totalWinnings = 0;
 		bool allThreeMatch = (r0 == r1 && r1 == r2);
 		bool anyTwoMatch = (r0 == r1 || r1 == r2 || r0 == r2);
 		bool isStraightRun = ((r1 == r0 + 1 && r2 == r1 + 1) || (r1 == r0 - 1 && r2 == r1 - 1));
 		int sum = r0 + r1 + r2;
+		bool hitJackpot = false;
 
 		// Primary Line Payouts (Highest wins)
 		if (allThreeMatch && r0 == 7)
 		{
 			totalWinnings = bet * 15;
+			hitJackpot = true;
 			resultText = "MEGA JACKPOT! [7][7][7] -> 15x Bet ($" + to_string(totalWinnings) + ")!";
 		}
 		else if (allThreeMatch && (r0 == 9 || r0 == 0))
 		{
 			totalWinnings = bet * 8;
+			hitJackpot = true;
 			resultText = "MINI JACKPOT! Triple " + getSymbolName(r0) + " -> 8x Bet ($" + to_string(totalWinnings) + ")!";
 		}
 		else if (allThreeMatch)
@@ -998,6 +993,10 @@ private:
 			balance += totalWinnings;
 			lastSpinWon = true;
 			winFlashTimer = 2.5f;
+			if (hitJackpot)
+			{
+				PlaySound(casinoAudio.jackpotWin);
+			}
 		}
 		else
 		{
@@ -1070,12 +1069,12 @@ private:
 		DrawPaytablePanel();
 
 		Rectangle cabinet = { 560, 260, 740, 560 };
-		DrawRectangleRounded(cabinet, 0.08f, 12, { 155, 25, 35, 255 });
-		DrawRectangleRoundedLinesEx(cabinet, 0.08f, 12, 8, GOLD);
+		DrawRectangleRounded(cabinet, 0.03f, 12, { 155, 25, 35, 255 });
+		DrawRectangleRoundedLinesEx(cabinet, 0.03f, 12, 8, GOLD);
 
 		Rectangle marquee = { 610, 290, 640, 80 };
-		DrawRectangleRounded(marquee, 0.2f, 8, { 30, 15, 20, 255 });
-		DrawRectangleRoundedLinesEx(marquee, 0.2f, 8, 4, GOLD);
+		DrawRectangleRounded(marquee, 0.8f, 8, { 30, 15, 20, 255 });
+		DrawRectangleRoundedLinesEx(marquee, 0.8f, 8, 4, GOLD);
 		DrawTextEx(fontInterRegular, "LUCKY 777 SLOTS", { 715, 310 }, 42, 2, GOLD);
 
 		float startX = 620.0f;
@@ -1177,6 +1176,7 @@ public:
 
 				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
 				{
+					PlaySound(casinoAudio.buttonPress);
 					startSpin();
 				}
 			}
@@ -1187,6 +1187,7 @@ public:
 
 			if (exitPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				resetSlotMachine();
 				setReturnToMenu(true);
 				return;
@@ -1259,6 +1260,7 @@ public:
 
 			if (exitPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				resetSlotMachine();
 				returnToMenu = true;
 				setReturnToMenu(true);
@@ -1503,6 +1505,7 @@ public:
 
 		if (choicePressed && !spinning && !spun && !placingBet && !standardBetPlaced && betsPlaced == 0)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			choice = (choice % 5) + 1; // cycles bet choice 1 to 5 - Zane
 		}
 
@@ -1510,6 +1513,7 @@ public:
 		{
 			if (placeBetPressed && balance > 0)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				resetBetLock();
 				placingBet = true; // enters bet screen for choice 1-4 - Zane
 				return;
@@ -1520,32 +1524,39 @@ public:
 		{
 			if (qtyDownPressed && betQuantity > 1 && betsPlaced < betQuantity - 1)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				betQuantity--; // decreases bet quantity (min 1) - Zane
 			}
 			if (qtyUpPressed && betQuantity < 3)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				betQuantity++; // increases bet quantity (max 3) - Zane
 			}
 			if (numDec10Pressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				specificNumberBet = (specificNumberBet - 10 >= 0) ? specificNumberBet - 10 : 0; // decreases number by 10 - Zane
 			}
 			if (numDec1Pressed && specificNumberBet > 0)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				specificNumberBet--; // decreases number by 1 - Zane
 			}
 			if (numInc1Pressed && specificNumberBet < 36)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				specificNumberBet++; // increases number by 1 - Zane
 			}
 			if (numInc10Pressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				specificNumberBet = (specificNumberBet + 10 <= 36) ? specificNumberBet + 10 : 36; // increases number by 10 - Zane
 			}
 
 			// starts getBet() for the next number bet when clicked - Zane
 			if (placeBetPressed && betsPlaced < betQuantity && balance > 0)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				resetBetLock();
 				placingBet = true; // enters bet screen for current number bet
 				return;
@@ -1556,11 +1567,14 @@ public:
 
 		if (spinPressed && !spinning && !spun && readyToSpin)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			spinning = true;
 			spinTimeRemaining = totalSpinDuration;
 			currentSpinFrame = 0;
 			animTimer = 0.0f;
 			resultText = "";
+			StopSound(casinoAudio.caseOpenSpin);
+			PlaySound(casinoAudio.caseOpenSpin);
 		}
 
 		// Update wheel spin animation before revealing win/lose text
@@ -1669,6 +1683,7 @@ public:
 		// Only display win/lose result text once spinning finishes
 		if (spun && !spinning)
 		{
+			StopSound(casinoAudio.caseOpenSpin);
 			DrawTextEx(fontInterRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
 		}
 
@@ -1684,6 +1699,8 @@ public:
 
 		if (backPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
+			StopSound(casinoAudio.caseOpenSpin);
 			setReturnToMenu(true);
 		}
 
@@ -1852,6 +1869,8 @@ class HorseRace : public Game
 	int lockedBet = 0;
 	int lastPayout = 0;
 	bool betDeducted = false;
+	bool trumpetsPlaying = false;
+	bool gallopingStarted = false;
 
 	Texture2D horseSheet = { 0 };
 	bool sheetLoaded = false;
@@ -1942,8 +1961,25 @@ class HorseRace : public Game
 		return 0.0;
 	}
 
+	void stopRaceSounds()
+	{
+		StopSound(casinoAudio.raceTrumpets);
+		StopSound(casinoAudio.horseGalloping);
+		trumpetsPlaying = false;
+		gallopingStarted = false;
+	}
+
+	void startRaceAudio()
+	{
+		stopRaceSounds();
+		PlaySound(casinoAudio.raceTrumpets);
+		trumpetsPlaying = true;
+		gallopingStarted = false;
+	}
+
 	void resetAll()
 	{
+		stopRaceSounds();
 		resetBetLock();
 		phase = RacePhase::SELECT_AREA;
 		horseCount = 0;
@@ -1959,6 +1995,7 @@ class HorseRace : public Game
 public:
 	~HorseRace()
 	{
+		stopRaceSounds();
 		if (sheetLoaded && horseSheet.id != 0)
 		{
 			UnloadTexture(horseSheet);
@@ -1997,6 +2034,7 @@ public:
 					betDeducted = true;
 				}
 				phase = RacePhase::RACING;
+				startRaceAudio();
 				return;
 			}
 			return;
@@ -2034,6 +2072,7 @@ public:
 
 				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 				{
+					PlaySound(casinoAudio.buttonPress);
 					initRacers(counts[i], dists[i]);
 					phase = RacePhase::PICK_HORSE;
 					break;
@@ -2059,6 +2098,7 @@ public:
 
 				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 				{
+					PlaySound(casinoAudio.buttonPress);
 					selectedHorseIndex = i;
 					resetBetLock();
 					phase = RacePhase::PLACE_BET;
@@ -2069,6 +2109,13 @@ public:
 		// Makes horses run across the screen using RNG pacing
 		else if (phase == RacePhase::RACING)
 		{
+			if (trumpetsPlaying && !IsSoundPlaying(casinoAudio.raceTrumpets))
+			{
+				trumpetsPlaying = false;
+				gallopingStarted = true;
+				PlaySound(casinoAudio.horseGalloping);
+			}
+
 			float trackStartX = 220.0f;
 			float trackEndX = 1580.0f;
 			float trackSpan = trackEndX - trackStartX;
@@ -2142,6 +2189,7 @@ public:
 
 			if (finishedCount >= horseCount)
 			{
+				stopRaceSounds();
 				int playerPlace = racers[selectedHorseIndex].place;
 				double mult = getMultiplier(horseCount, playerPlace);
 				if (mult > 0.0)
@@ -2197,6 +2245,7 @@ public:
 
 			if (againHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 			{
+				PlaySound(casinoAudio.buttonPress);
 				resetAll();
 			}
 		}
@@ -2210,6 +2259,7 @@ public:
 		}
 		if (backPressed)
 		{
+			PlaySound(casinoAudio.buttonPress);
 			resetAll();
 			setReturnToMenu(true);
 		}
@@ -2418,6 +2468,7 @@ int main()
 	InitWindow(BASE_WIDTH, BASE_HEIGHT, "CasinoGame"); // initializes window with base width and height resolution - Dom
 	SetTargetFPS(60);
 	InitAudioDevice(); // initializes audio device - Dom
+	casinoAudio.loadAll();
 
 	background = LoadTexture("assets/Win98-background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
@@ -2427,6 +2478,7 @@ int main()
 	SetTextureFilter(fontInterRegular.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
+	SetMusicVolume(backgroundMusic, 0.1f); // lowers music to ambient level - Zane
 
 	canvas = LoadRenderTexture(BASE_WIDTH, BASE_HEIGHT); // creates a render texture to scale to and render our window within - Dom
 	SetTextureFilter(canvas.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
@@ -2442,7 +2494,7 @@ int main()
 	while (!WindowShouldClose())
 	{
 		bool returnedToMenuThisFrame = false;
-		//UpdateMusicStream(backgroundMusic); // updates background music - Dom
+		UpdateMusicStream(backgroundMusic); // updates background music - Dom
 		mousePosition = GetMousePosition(); // gets mouse position - Dom
 		scale = min(GetScreenWidth() / BASE_WIDTH, GetScreenHeight() / BASE_HEIGHT); // determining scale for render window - Dom
 		offsetX = (GetScreenWidth() - BASE_WIDTH * scale) * 0.5f; // determining offset for render window - Dom
@@ -2466,6 +2518,7 @@ int main()
 
 			if (bjButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				game = new Blackjack();
 			}
 			if (bjButtonUp)
@@ -2474,6 +2527,7 @@ int main()
 			}
 			if (slotsButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				game = new Slots();
 			}
 			if (slotsButtonUp)
@@ -2482,6 +2536,7 @@ int main()
 			}
 			if (rouletteButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				game = new Roulette();
 			}
 			if (rouletteButtonUp)
@@ -2490,6 +2545,7 @@ int main()
 			}
 			if (horseRaceButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				game = new HorseRace();
 			}
 			if (horseRaceButtonUp)
@@ -2498,6 +2554,7 @@ int main()
 			}
 			if (exitButtonPressed)
 			{
+				PlaySound(casinoAudio.buttonPress);
 				cout << "Exit button triggered" << endl;
 				break;
 			}
