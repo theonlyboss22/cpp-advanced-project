@@ -112,7 +112,7 @@ public:
 		DrawText("- 100", 800 - 275, 450, 50, WHITE);
 		DrawText("- 1000", 800 - 475, 450, 50, WHITE);
 		DrawTextEx(fontInterRegular, "Lock in bet", { 800, 600 }, 30, 2, BLACK);
-		DrawRectangleRec(backButton, BLACK); // draws the button to exit game - Dom
+		DrawRectangleRec(backButton, LIGHTGRAY); // draws the button to exit game - Dom
 		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
 
 		if (betIncreaseButtonPressed && betAmount < balance)
@@ -588,7 +588,7 @@ private:
 			bool backButtonPressed = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 			bool backButtonUp = CheckCollisionPointRec(mousePosition, scale_transform_rect(backButton)) && IsMouseButtonUp(MOUSE_BUTTON_LEFT);
 			DrawTextEx(fontInterRegular, gameOverText.c_str(), {800, 520}, 50, 2, BLACK);
-			DrawRectangleRec(backButton, BLACK); // draws the button to exit game - Dom
+			DrawRectangleRec(backButton, LIGHTGRAY); // draws the button to exit game - Dom
 			DrawTextEx(fontInterRegular, "End Round", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
 
 			if (backButtonPressed)
@@ -667,15 +667,15 @@ public:
 				DrawTextureEx(cardTextures["back"], { lastDisplayedCardPosition.x + 100, lastDisplayedCardPosition.y }, 0.0f, 0.35f, WHITE); // displays the second dealer card face down - Dom
 			}
 
-			DrawRectangleRec(forfeitButton, BLACK); // draws the button to exit game - Dom
+			DrawRectangleRec(forfeitButton, LIGHTGRAY); // draws the button to exit game - Dom
 			DrawTextEx(fontInterRegular, "Forfeit and give up bet", { forfeitButton.x + forfeitButton.width + 25, (forfeitButton.y + (forfeitButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(hitButton, BLACK);
+			DrawRectangleRec(hitButton, LIGHTGRAY);
 			DrawTextEx(fontInterRegular, "Hit", { hitButton.x + hitButton.width + 25, (hitButton.y + (hitButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(standButton, BLACK);
+			DrawRectangleRec(standButton, LIGHTGRAY);
 			DrawTextEx(fontInterRegular, "Stand", { standButton.x + standButton.width + 25, (standButton.y + (standButton.height / 3)) }, 30, 2, BLACK);
 			if (hits < 1)
 			{
-				DrawRectangleRec(doubleDownButton, BLACK);
+				DrawRectangleRec(doubleDownButton, LIGHTGRAY);
 				DrawTextEx(fontInterRegular, "Double Down", { doubleDownButton.x + doubleDownButton.width + 25, (doubleDownButton.y + (doubleDownButton.height / 3)) }, 30, 2, BLACK);
 			}
 
@@ -1167,12 +1167,12 @@ public:
 				leverAngle = fmaxf(0.0f, leverAngle - 180.0f * dt);
 			}
 
-			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
+			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : LIGHTGRAY);
 			DrawTextEx(fontInterRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
 
 			if (balance >= bet)
 			{
-				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
+				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : LIGHTGRAY);
 				DrawTextEx(fontInterRegular, "Spin Reels", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
 
 				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
@@ -1239,12 +1239,12 @@ public:
 				DrawTextEx(fontInterRegular, bonusSubText.c_str(), { 640, 905 }, 32, 2, YELLOW);
 			}
 
-			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : BLACK);
+			DrawRectangleRec(exitButton, exitHover ? DARKGRAY : LIGHTGRAY);
 			DrawTextEx(fontInterRegular, "Exit to Menu", { exitButton.x + exitButton.width + 25, exitButton.y + (exitButton.height / 3) }, 30, 2, BLACK);
 
 			if (balance >= bet)
 			{
-				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : BLACK);
+				DrawRectangleRec(spinButton, spinHover ? DARKGRAY : LIGHTGRAY);
 				DrawTextEx(fontInterRegular, "Spin Again", { spinButton.x + spinButton.width + 25, spinButton.y + (spinButton.height / 3) }, 30, 2, BLACK);
 
 				if (spinPressed || leverPressed || IsKeyPressed(KEY_SPACE))
@@ -1618,38 +1618,38 @@ public:
 		else choiceLabel += "5. Number 0-36 (35:1 + wager)";
 
 		// draws choice button - Zane
-		DrawRectangleRec(choiceButton, BLACK);
-		DrawTextEx(fontInterRegular, choiceLabel.c_str(), { choiceButton.x + 15, choiceButton.y + 10 }, 24, 2, WHITE);
+		DrawRectangleRec(choiceButton, LIGHTGRAY);
+		DrawTextEx(fontInterRegular, choiceLabel.c_str(), { choiceButton.x + 15, choiceButton.y + 10 }, 24, 2, BLACK);
 		
 		// draws place bet button for choices 1-4 - Zan
 		if (choice != 5)
 		{
 			string label = standardBetPlaced ? ("Bet Placed: $" + to_string(bet)) : "Place Bet";
-			DrawRectangleRec(placeBetButton, BLACK);
-			DrawTextEx(fontInterRegular, label.c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
+			DrawRectangleRec(placeBetButton, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, label.c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, BLACK);
 		}
 
 		// draws choice 5 controls and placed bets - Zane
 		if (choice == 5)
 		{
-			DrawRectangleRec(qtyDownButton, BLACK);
-			DrawTextEx(fontInterRegular, "-", { qtyDownButton.x + 14, qtyDownButton.y + 8 }, 30, 2, WHITE);
+			DrawRectangleRec(qtyDownButton, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "-", { qtyDownButton.x + 14, qtyDownButton.y + 8 }, 30, 2, BLACK);
 			DrawTextEx(fontInterRegular, ("Qty: " + to_string(betQuantity) + "/3").c_str(), { 855, 348 }, 24, 2, BLACK);
-			DrawRectangleRec(qtyUpButton, BLACK);
-			DrawTextEx(fontInterRegular, "+", { qtyUpButton.x + 14, qtyUpButton.y + 8 }, 30, 2, WHITE);
+			DrawRectangleRec(qtyUpButton, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "+", { qtyUpButton.x + 14, qtyUpButton.y + 8 }, 30, 2, BLACK);
 
-			DrawRectangleRec(numDec10Button, BLACK);
-			DrawTextEx(fontInterRegular, "-10", { numDec10Button.x + 8, numDec10Button.y + 10 }, 22, 2, WHITE);
-			DrawRectangleRec(numDec1Button, BLACK);
-			DrawTextEx(fontInterRegular, "-", { numDec1Button.x + 14, numDec1Button.y + 8 }, 30, 2, WHITE);
+			DrawRectangleRec(numDec10Button, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "-10", { numDec10Button.x + 8, numDec10Button.y + 10 }, 22, 2, BLACK);
+			DrawRectangleRec(numDec1Button, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "-", { numDec1Button.x + 14, numDec1Button.y + 8 }, 30, 2, BLACK);
 			DrawTextEx(fontInterRegular, ("#" + to_string(specificNumberBet)).c_str(), { 862, 408 }, 26, 2, BLACK);
-			DrawRectangleRec(numInc1Button, BLACK);
-			DrawTextEx(fontInterRegular, "+", { numInc1Button.x + 14, numInc1Button.y + 8 }, 30, 2, WHITE);
-			DrawRectangleRec(numInc10Button, BLACK);
-			DrawTextEx(fontInterRegular, "+10", { numInc10Button.x + 8, numInc10Button.y + 10 }, 22, 2, WHITE);
+			DrawRectangleRec(numInc1Button, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "+", { numInc1Button.x + 14, numInc1Button.y + 8 }, 30, 2, BLACK);
+			DrawRectangleRec(numInc10Button, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "+10", { numInc10Button.x + 8, numInc10Button.y + 10 }, 22, 2, BLACK);
 
-			DrawRectangleRec(placeBetButton, BLACK);
-			DrawTextEx(fontInterRegular, ("Place Bet (" + to_string(betsPlaced) + "/" + to_string(betQuantity) + ")").c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, WHITE);
+			DrawRectangleRec(placeBetButton, LIGHTGRAY);
+			DrawTextEx(fontInterRegular, ("Place Bet (" + to_string(betsPlaced) + "/" + to_string(betQuantity) + ")").c_str(), { placeBetButton.x + 12, placeBetButton.y + 10 }, 22, 2, BLACK);
 
 			for (int i = 0; i < betsPlaced; i++)
 			{
@@ -1659,8 +1659,8 @@ public:
 		}
 
 		// draws spin button and result text - Zane
-		DrawRectangleRec(spinButton, BLACK);
-		DrawTextEx(fontInterRegular, spinning ? "Spinning..." : "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, WHITE);
+		DrawRectangleRec(spinButton, LIGHTGRAY);
+		DrawTextEx(fontInterRegular, spinning ? "Spinning..." : "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, BLACK);
 		if (spinUp & !spinning)
 		{
 			DrawRectangleRec(spinButton, DARKGRAY);
@@ -1675,7 +1675,7 @@ public:
 		DrawTextEx(fontInterRegular, resultText.c_str(), { 800, 690 }, 28, 2, BLACK);
 
 		// draws back button - Zane
-		DrawRectangleRec(backButton, BLACK);
+		DrawRectangleRec(backButton, LIGHTGRAY);
 		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, backButton.y + (backButton.height / 3) }, 30, 2, BLACK);
 		if (backUp)
 		{
@@ -2029,8 +2029,8 @@ public:
 			for (int i = 0; i < 4; i++)
 			{
 				bool hover = CheckCollisionPointRec(mousePosition, scale_transform_rect(areaButtons[i]));
-				DrawRectangleRec(areaButtons[i], hover ? DARKGRAY : BLACK);
-				DrawTextEx(fontInterRegular, areaLabels[i], { areaButtons[i].x + 20, areaButtons[i].y + 15 }, 28, 2, WHITE);
+				DrawRectangleRec(areaButtons[i], hover ? DARKGRAY : LIGHTGRAY);
+				DrawTextEx(fontInterRegular, areaLabels[i], { areaButtons[i].x + 20, areaButtons[i].y + 15 }, 28, 2, BLACK);
 
 				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 				{
@@ -2052,10 +2052,10 @@ public:
 				Rectangle pickBtn = { 250.0f, 285.0f + (i * 62.0f), 420.0f, 52.0f };
 				bool hover = CheckCollisionPointRec(mousePosition, scale_transform_rect(pickBtn));
 
-				DrawRectangleRec(pickBtn, hover ? DARKGRAY : BLACK);
+				DrawRectangleRec(pickBtn, hover ? DARKGRAY : LIGHTGRAY);
 				DrawTextEx(fontInterRegular,
 					("Horse #" + to_string(racers[i].number)).c_str(),
-					{ pickBtn.x + 20.0f, pickBtn.y + 12.0f }, 28, 2, WHITE);
+					{ pickBtn.x + 20.0f, pickBtn.y + 12.0f }, 28, 2, BLACK);
 
 				if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 				{
@@ -2122,7 +2122,7 @@ public:
 				DrawTextEx(fontInterRegular,
 					("#" + to_string(h.number)).c_str(),
 					{ 140.0f, h.y + 12.0f }, 24, 1,
-					(i == selectedHorseIndex) ? BLUE : BLACK);
+					(i == selectedHorseIndex) ? WHITE : BLACK);
 
 				if (sheetLoaded && frameWidth > 0.0f && frameHeight > 0.0f)
 				{
@@ -2192,8 +2192,8 @@ public:
 
 			Rectangle againBtn = { 800, 500, 320, 55 };
 			bool againHover = CheckCollisionPointRec(mousePosition, scale_transform_rect(againBtn));
-			DrawRectangleRec(againBtn, againHover ? DARKGRAY : BLACK);
-			DrawTextEx(fontInterRegular, "Race Again", { againBtn.x + 25, againBtn.y + 12 }, 28, 2, WHITE);
+			DrawRectangleRec(againBtn, againHover ? DARKGRAY : LIGHTGRAY);
+			DrawTextEx(fontInterRegular, "Race Again", { againBtn.x + 25, againBtn.y + 12 }, 28, 2, BLACK);
 
 			if (againHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 			{
@@ -2202,7 +2202,7 @@ public:
 		}
 
 		// Back button
-		DrawRectangleRec(backButton, BLACK);
+		DrawRectangleRec(backButton, LIGHTGRAY);
 		DrawTextEx(fontInterRegular, "Back", { backButton.x + backButton.width + 25, (backButton.y + (backButton.height / 3)) }, 30, 2, BLACK);
 		if (backUp)
 		{
@@ -2419,7 +2419,7 @@ int main()
 	SetTargetFPS(60);
 	InitAudioDevice(); // initializes audio device - Dom
 
-	background = LoadTexture("assets/background.png"); // gets background image from assets folder and loads it in memory - Dom
+	background = LoadTexture("assets/Win98-background.png"); // gets background image from assets folder and loads it in memory - Dom
 	Texture2D gameOverScreen = LoadTexture("assets/gameOver.png"); // gets game over image from assets folder and loads it in memory - Dom
 	chipTextures = { {"chip1", LoadTexture("assets/Chips/chip1.png")}, {"chip5", LoadTexture("assets/Chips/chip5.png")}, {"chip10", LoadTexture("assets/Chips/chip10.png")}, {"chip25", LoadTexture("assets/Chips/chip25.png")} , { "chip100", LoadTexture("assets/Chips/chip100.png") }, { "chip500", LoadTexture("assets/Chips/chip500.png") }, { "chip1000", LoadTexture("assets/Chips/chip1000.png") }, {"chip5000", LoadTexture("assets/Chips/chip5000.png") }, {"chip25000", LoadTexture("assets/Chips/chip25000.png") }, {"chip100000", LoadTexture("assets/Chips/chip100000.png") } };
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
@@ -2453,15 +2453,15 @@ int main()
 			DrawTexture(background, 0, 0, WHITE);
 			DrawTextEx(fontInterRegular, "Casino Game", { 800, 100 }, 50, 2, BLACK);
 			DrawTextEx(fontInterRegular, ("Balance: $" + to_string(balance)).c_str(), { 800, 200 }, 30, 2, BLACK);
-			DrawRectangleRec(blackjackButton, BLACK); // draws the button to play blackjack - Dom
+			DrawRectangleRec(blackjackButton, LIGHTGRAY); // draws the button to play blackjack - Dom
 			DrawTextEx(fontInterRegular, "Blackjack", { blackjackButton.x + blackjackButton.width + 25, (blackjackButton.y + (blackjackButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(slotsButton, BLACK); // draws the button to play slots - Dom
+			DrawRectangleRec(slotsButton, LIGHTGRAY); // draws the button to play slots - Dom
 			DrawTextEx(fontInterRegular, "Slots", { slotsButton.x + slotsButton.width + 25, (slotsButton.y + (slotsButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(rouletteButton, BLACK); // draws the button to play roulette - Dom
+			DrawRectangleRec(rouletteButton, LIGHTGRAY); // draws the button to play roulette - Dom
 			DrawTextEx(fontInterRegular, "Roulette", { rouletteButton.x + rouletteButton.width + 25, (rouletteButton.y + (rouletteButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(horseRaceButton, BLACK); // draws the button to play horse race - Dom
+			DrawRectangleRec(horseRaceButton, LIGHTGRAY	); // draws the button to play horse race - Dom
 			DrawTextEx(fontInterRegular, "Horse Race", { horseRaceButton.x + horseRaceButton.width + 25, (horseRaceButton.y + (horseRaceButton.height / 3)) }, 30, 2, BLACK);
-			DrawRectangleRec(exitButton, BLACK); // draws the button to exit game - Dom
+			DrawRectangleRec(exitButton, LIGHTGRAY); // draws the button to exit game - Dom
 			DrawTextEx(fontInterRegular, "Exit", { exitButton.x + exitButton.width + 25, (exitButton.y + (exitButton.height / 3)) }, 30, 2, BLACK);
 
 			if (bjButtonPressed)
