@@ -2424,12 +2424,12 @@ int main()
 	chipTextures = { {"chip1", LoadTexture("assets/Chips/chip1.png")}, {"chip5", LoadTexture("assets/Chips/chip5.png")}, {"chip10", LoadTexture("assets/Chips/chip10.png")}, {"chip25", LoadTexture("assets/Chips/chip25.png")} , { "chip100", LoadTexture("assets/Chips/chip100.png") }, { "chip500", LoadTexture("assets/Chips/chip500.png") }, { "chip1000", LoadTexture("assets/Chips/chip1000.png") }, {"chip5000", LoadTexture("assets/Chips/chip5000.png") }, {"chip25000", LoadTexture("assets/Chips/chip25000.png") }, {"chip100000", LoadTexture("assets/Chips/chip100000.png") } };
 	cardTextures = { {"back", LoadTexture("assets/Deck Assets/CB.png")}, { "2", LoadTexture("assets/Deck Assets/2.png") }, {"3", LoadTexture("assets/Deck Assets/3.png")}, {"4", LoadTexture("assets/Deck Assets/4.png")}, {"5", LoadTexture("assets/Deck Assets/5.png")}, {"6", LoadTexture("assets/Deck Assets/6.png")}, {"7", LoadTexture("assets/Deck Assets/7.png")}, {"8", LoadTexture("assets/Deck Assets/8.png")}, {"9", LoadTexture("assets/Deck Assets/9.png")}, {"10", LoadTexture("assets/Deck Assets/10.png")}, {"Jack", LoadTexture("assets/Deck Assets/Jack.png")}, {"Queen", LoadTexture("assets/Deck Assets/Queen.png")}, {"King", LoadTexture("assets/Deck Assets/King.png")}, {"Ace", LoadTexture("assets/Deck Assets/Ace.png")} };
 	fontInterRegular = LoadFontEx("assets/InterRegular.ttf", 64, NULL, 0); // gets font from assets folder and loads it in memory - Dom
-	SetTextureFilter(fontInterRegular.texture, TEXTURE_FILTER_ANISOTROPIC_16X); // smooths scaled font glyphs - Zane
+	SetTextureFilter(fontInterRegular.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
 	Music backgroundMusic = LoadMusicStream("assets/Audio/music.mp3"); // gets background music from assets folder and loads it in memory - Dom
 	PlayMusicStream(backgroundMusic); // plays background music - Dom
 
 	canvas = LoadRenderTexture(BASE_WIDTH, BASE_HEIGHT); // creates a render texture to scale to and render our window within - Dom
-	SetTextureFilter(canvas.texture, TEXTURE_FILTER_ANISOTROPIC_16X); // smooths scaled font glyphs - Zane
+	SetTextureFilter(canvas.texture, TEXTURE_FILTER_BILINEAR); // smooths scaled font glyphs - Zane
 
 	Rectangle blackjackButton = { 100, 200, basicButtonScaleXY.x, basicButtonScaleXY.y }; // button to play blackjack (x, y, width, height) - Dom
 	Rectangle slotsButton = { 100, 300, basicButtonScaleXY.x, basicButtonScaleXY.y }; // button to play slots (x, y, width, height) - Dom
