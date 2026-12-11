@@ -84,6 +84,15 @@ struct CasinoAudio
 
 CasinoAudio casinoAudio;
 
+const int MAX_ACCOUNTS = 5;
+
+struct Account // Account Information
+{
+	string username;
+	string password;
+	int balance;
+};
+
 int balance = 0;
 bool playing = true;
 bool returnToMenu = false;
@@ -103,6 +112,19 @@ private:
 public:
 	int bet = 0;
 	virtual void play() = 0;
+
+	virtual ~Game()
+	{
+
+	}
+
+	virtual void play(Account& account) // compatible with games' play() function and synchronize account balance
+	{
+		balance = account.balance;
+		play();
+		account.balance = balance;
+	}
+
 	int getBet()
 	{
 		DrawTexture(background, 0, 0, WHITE);
