@@ -84,14 +84,6 @@ struct CasinoAudio
 
 CasinoAudio casinoAudio;
 
-const int MAX_ACCOUNTS = 5;
-
-struct Account // Account Information
-{
-	string username;
-	string password;
-	int balance;
-};
 
 int balance = 0;
 bool playing = true;
@@ -1701,7 +1693,7 @@ public:
 		// draws spin button and result text - Zane
 		DrawRectangleRec(spinButton, LIGHTGRAY);
 		DrawTextEx(fontInterRegular, spinning ? "Spinning..." : "Spin Wheel", { spinButton.x + 15, spinButton.y + 10 }, 28, 2, BLACK);
-		if (spinUp & !spinning)
+		if (spinUp && !spinning)
 		{
 			DrawRectangleRec(spinButton, DARKGRAY);
 		}
@@ -2160,66 +2152,6 @@ public:
 		}
 	}
 };
-		/*while (true)
-		{
-			if (balance <= 0) {
-				cout << "You do not have enough balance to play." << endl;
-				break;
-			}
-
-			cout << "==========================" << endl;
-			cout << "    Horse Race selected" << endl;
-			cout << "==========================" << endl;
-
-			cout << "\n Choose an area: " << endl;
-
-			if (cin.fail())
-			{
-				cout << "Invalid input. Please enter a number.\n";
-
-				cin.clear();
-				cin.ignore(INT_MAX, '\n');
-
-				continue;
-			}
-
-			cout << "1.Small Area			(3  horses)" << endl;
-			cout << "2.Medium Area			(5  horses)" << endl;
-			cout << "3.Large Area			(7  horses)" << endl;
-			cout << "4.Extra Large Area		(10 horses)" << endl;
-			cout << "5.Back" << endl;
-
-			int choice;
-			cout << "\nChoice: " << endl;
-			cin >> choice;
-
-			switch (choice)
-			{
-			case 1:
-				playRace(balance, 3, 100);
-				break;
-
-			case 2:
-				playRace(balance, 5, 200);
-				break;
-
-			case 3:
-				playRace(balance, 7, 350);
-				break;
-
-			case 4:
-				playRace(balance, 10, 500);
-				break;
-
-			case 5:
-				cout << "Returning to Game Menu\n" << endl;
-				return;
-			default:
-				cout << "Invalid selection." << endl;
-				break;
-			}
-
-		}*/
 
 int main()
 {
